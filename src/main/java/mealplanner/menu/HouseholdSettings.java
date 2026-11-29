@@ -13,9 +13,10 @@ import java.util.Map;
  * @param childFreeTargets category targets for the batches on child-free days. For child days the target is
  *                         fixed: exactly one fish per weekly menu.
  * @param preschoolLunch   the preschool's lunch category per weekday; weekdays that vary are left out
+ * @param weights          suggestion weights for child favourites, weekend food and taco
  */
 public record HouseholdSettings(int childDayEaters, int childFreeEaters, Map<Category, CategoryTarget> childFreeTargets,
-                                Map<DayOfWeek, Category> preschoolLunch) {
+                                Map<DayOfWeek, Category> preschoolLunch, SuggestionWeights weights) {
 
     public HouseholdSettings {
         if (childDayEaters < 1 || childFreeEaters < 1) {
@@ -23,13 +24,14 @@ public record HouseholdSettings(int childDayEaters, int childFreeEaters, Map<Cat
         }
         childFreeTargets = childFreeTargets == null ? Map.of() : Map.copyOf(childFreeTargets);
         preschoolLunch = preschoolLunch == null ? Map.of() : Map.copyOf(preschoolLunch);
+        weights = weights == null ? SuggestionWeights.defaults() : weights;
     }
 
     public static HouseholdSettings defaults() {
-        return new HouseholdSettings(3, 1, Map.of(), Map.of());
+        return new HouseholdSettings(3, 1, Map.of(), Map.of(), SuggestionWeights.defaults());
     }
 
     public HouseholdSettings withChildFreeTargets(Map<Category, CategoryTarget> targets) {
-        return new HouseholdSettings(childDayEaters, childFreeEaters, targets, preschoolLunch);
+        return new HouseholdSettings(childDayEaters, childFreeEaters, targets, preschoolLunch, weights);
     }
 }

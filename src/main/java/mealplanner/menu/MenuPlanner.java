@@ -29,6 +29,10 @@ import java.util.random.RandomGenerator;
  * <p>The children get exactly one fish per menu, and preschool fish on the menu's child days counts. A child
  * batch never has the preschool lunch category of any day in its block.
  *
+ * <p>Suggestion weights make child favourites more likely on child days, and weekend food and (on a weekend
+ * block starting on a Friday) taco more likely in a weekend block. A taco Friday covers only the Friday; the
+ * rest of that block becomes Leftovers days, so taco does not need to keep.
+ *
  * <p>Category targets narrow the candidates. When nothing fits, constraints are relaxed in this order:
  * category targets first. Child-friendly, light and preschool-lunch avoidance are never relaxed.
  */
@@ -52,9 +56,21 @@ public final class MenuPlanner {
                     ? (run == fishRun ? only(Category.FISH) : except(Category.FISH))
                     : plan::childFreeTargets;
             Set<Category> avoid = type == DayType.CHILD_DAY ? preschoolLunchOn(input, dates) : Set.of();
-            plan.cook(dates, type, categoryTarget, avoid);
+            plan.cook(new Run(dates, type), categoryTarget, avoid);
         }
         return plan.menu();
+    }
+
+    /** Consecutive days of one day type. */
+    private record Run(List<LocalDate> dates, DayType type) {
+        boolean isWeekendBlock() {
+            return type == DayType.CHILD_DAY && dates.stream()
+                    .anyMatch(d -> d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY);
+        }
+
+        boolean isTacoFridayCandidate() {
+            return isWeekendBlock() && dates.getFirst().getDayOfWeek() == DayOfWeek.FRIDAY;
+        }
     }
 
     private static boolean preschoolGivesFish(PlanningInput input) {
@@ -99,13 +115,21 @@ public final class MenuPlanner {
             this.input = input;
         }
 
-        void cook(List<LocalDate> dates, DayType type, UnaryOperator<List<Recipe>> categoryTarget, Set<Category> avoid) {
+        void cook(Run run, UnaryOperator<List<Recipe>> categoryTarget, Set<Category> avoid) {
+            DayType type = run.type();
             int eaters = type == DayType.CHILD_DAY ? input.settings().childDayEaters() : input.settings().childFreeEaters();
-            List<Batch> cooked = batchesFor(dates, type, categoryTarget, avoid);
+            List<Batch> cooked = batchesFor(run, categoryTarget, avoid);
             batches.addAll(cooked);
-            for (LocalDate date : dates) {
+            boolean tacoFriday = run.isTacoFridayCandidate() && cooked.size() == 1 && cooked.getFirst().recipe().has(Tags.TACO);
+            for (LocalDate date : run.dates()) {
                 boolean planned = cooked.stream().anyMatch(b -> b.days().contains(date));
-                days.add(new MenuDay(date, type, DayDecision.RECIPE, eaters, planned ? Set.of() : Set.of(Marker.NO_SUGGESTION)));
+                if (planned) {
+                    days.add(new MenuDay(date, type, DayDecision.RECIPE, eaters, Set.of()));
+                } else if (tacoFriday) {
+                    days.add(new MenuDay(date, type, DayDecision.LEFTOVERS_DAY, eaters, Set.of()));
+                } else {
+                    days.add(new MenuDay(date, type, DayDecision.RECIPE, eaters, Set.of(Marker.NO_SUGGESTION)));
+                }
             }
         }
 
@@ -113,21 +137,61 @@ public final class MenuPlanner {
          * One batch for the whole run if a recipe that keeps fits, otherwise one-day batches. The category target
          * is tried first and given up before giving up on cooking once for the run.
          */
-        private List<Batch> batchesFor(List<LocalDate> dates, DayType type, UnaryOperator<List<Recipe>> categoryTarget,
-                                       Set<Category> avoid) {
+        private List<Batch> batchesFor(Run run, UnaryOperator<List<Recipe>> categoryTarget, Set<Category> avoid) {
+            List<LocalDate> dates = run.dates();
+            DayType type = run.type();
             if (dates.size() > 1) {
-                var keeping = candidates(type, true, avoid);
-                Optional<Recipe> recipe = pick(categoryTarget.apply(keeping)).or(() -> pick(keeping));
+                var keeping = new ArrayList<>(candidates(type, true, avoid));
+                if (run.isTacoFridayCandidate()) {
+                    candidates(type, false, avoid).stream().filter(r -> r.has(Tags.TACO) && !keeping.contains(r)).forEach(keeping::add);
+                }
+                Optional<Recipe> recipe = pick(categoryTarget.apply(keeping), run).or(() -> pick(keeping, run));
                 if (recipe.isPresent()) {
-                    return List.of(use(recipe.get(), dates, type));
+                    boolean tacoFriday = run.isTacoFridayCandidate() && recipe.get().has(Tags.TACO);
+                    return List.of(use(recipe.get(), tacoFriday ? List.of(dates.getFirst()) : dates, type));
                 }
             }
             var result = new ArrayList<Batch>();
             for (LocalDate date : dates) {
                 var any = candidates(type, false, avoid);
-                pick(categoryTarget.apply(any)).or(() -> pick(any)).ifPresent(recipe -> result.add(use(recipe, List.of(date), type)));
+                pick(categoryTarget.apply(any), run).or(() -> pick(any, run)).ifPresent(recipe -> result.add(use(recipe, List.of(date), type)));
             }
             return result;
+        }
+
+        /** Weighted random choice: the weights of a recipe's applicable tags add up; no applicable tag means 1. */
+        private Optional<Recipe> pick(List<Recipe> candidates, Run run) {
+            if (candidates.isEmpty()) {
+                return Optional.empty();
+            }
+            double[] weights = candidates.stream().mapToDouble(r -> weight(r, run)).toArray();
+            double total = java.util.Arrays.stream(weights).sum();
+            double point = random.nextDouble(total);
+            for (int i = 0; i < candidates.size(); i++) {
+                point -= weights[i];
+                if (point < 0) {
+                    return Optional.of(candidates.get(i));
+                }
+            }
+            return Optional.of(candidates.getLast());
+        }
+
+        private double weight(Recipe recipe, Run run) {
+            if (run.type() != DayType.CHILD_DAY) {
+                return 1;
+            }
+            var w = input.settings().weights();
+            double sum = 0;
+            if (recipe.has(Tags.CHILD_FAVOURITE)) {
+                sum += w.childFavourite();
+            }
+            if (run.isWeekendBlock() && recipe.has(Tags.WEEKEND_FOOD)) {
+                sum += w.weekendFood();
+            }
+            if (run.isTacoFridayCandidate() && recipe.has(Tags.TACO)) {
+                sum += w.taco();
+            }
+            return sum == 0 ? 1 : sum;
         }
 
         private Batch use(Recipe recipe, List<LocalDate> dates, DayType type) {
@@ -166,10 +230,6 @@ public final class MenuPlanner {
         WeeklyMenu menu() {
             return new WeeklyMenu(input.period().start(), input.period().end(), days, batches);
         }
-    }
-
-    private Optional<Recipe> pick(List<Recipe> candidates) {
-        return candidates.isEmpty() ? Optional.empty() : Optional.of(candidates.get(random.nextInt(candidates.size())));
     }
 
     /** Splits the period into runs of consecutive days with the same day type. */

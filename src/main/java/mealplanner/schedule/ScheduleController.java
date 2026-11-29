@@ -81,6 +81,24 @@ class ScheduleController {
         schedules.removeOverride(date);
     }
 
+    record PreschoolFreeDay(LocalDate date) {
+    }
+
+    @PostMapping("/preschool-free-days")
+    @ResponseStatus(HttpStatus.CREATED)
+    void addPreschoolFreeDay(@RequestBody PreschoolFreeDay day) {
+        if (day.date() == null) {
+            throw new IllegalArgumentException("a preschool-free day needs a date");
+        }
+        schedules.addPreschoolFreeDay(day.date());
+    }
+
+    @DeleteMapping("/preschool-free-days/{date}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removePreschoolFreeDay(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        schedules.removePreschoolFreeDay(date);
+    }
+
     @GetMapping("/period")
     Period period(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return Period.of(schedules.load().orElseThrow(NoScheduleException::new).menuPeriod(date));

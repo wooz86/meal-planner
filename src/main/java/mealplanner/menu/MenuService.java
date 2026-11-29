@@ -31,7 +31,9 @@ public class MenuService {
     /** Proposes a weekly menu for the period that {@code date} belongs to. */
     public StoredMenu propose(LocalDate date) {
         var schedule = schedules.load().orElseThrow(NoScheduleException::new);
-        var input = new PlanningInput(schedule.menuPeriod(date), recipes.findAll(), settings.load());
+        var household = settings.load();
+        var lunch = new PreschoolLunch(household.preschoolLunch(), schedules.preschoolFreeDays());
+        var input = new PlanningInput(schedule.menuPeriod(date), recipes.findAll(), household, lunch);
         return menus.saveProposal(new MenuPlanner(random).propose(input));
     }
 

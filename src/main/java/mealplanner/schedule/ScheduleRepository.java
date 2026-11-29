@@ -76,6 +76,18 @@ public class ScheduleRepository {
         db.sql("delete from day_override where date = ?").param(date).update();
     }
 
+    public java.util.Set<LocalDate> preschoolFreeDays() {
+        return java.util.Set.copyOf(db.sql("select date from preschool_free_day").query(LocalDate.class).list());
+    }
+
+    public void addPreschoolFreeDay(LocalDate date) {
+        db.sql("insert into preschool_free_day (date) values (?) on conflict do nothing").param(date).update();
+    }
+
+    public void removePreschoolFreeDay(LocalDate date) {
+        db.sql("delete from preschool_free_day where date = ?").param(date).update();
+    }
+
     public void moveShoppingDay(LocalDate original, LocalDate moved) {
         db.sql("""
                         insert into moved_shopping_day (original, moved) values (?, ?)

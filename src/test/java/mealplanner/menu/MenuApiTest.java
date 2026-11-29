@@ -21,7 +21,7 @@ class MenuApiTest extends ApiTest {
 
     @BeforeEach
     void household() {
-        for (String table : List.of("menu_day", "menu_batch", "weekly_menu", "recipe", "custody_pattern", "day_override", "moved_shopping_day", "household_settings")) {
+        for (String table : List.of("menu_day", "menu_batch", "weekly_menu", "recipe", "custody_pattern", "day_override", "moved_shopping_day", "household_settings", "preschool_free_day")) {
             db.sql("delete from " + table).update();
         }
         http.postForEntity("/api/schedule/patterns", Map.of(
@@ -84,6 +84,28 @@ class MenuApiTest extends ApiTest {
         assertThat(wednesday.get("batch")).isNull();
         assertThat(thursday.get("eaters")).isEqualTo(4);
         assertThat(thursday.get("batch")).asInstanceOf(MAP).containsEntry("cookingDay", true);
+    }
+
+    @Test
+    void preschool_lunch_and_preschool_free_days_steer_the_childrens_fish() {
+        db.sql("delete from recipe").update();
+        recipe("Fiskgratäng", "fish", "main-course", "child-friendly", "keeps");
+        recipe("Kycklinggryta", "chicken", "main-course", "child-friendly", "keeps");
+        http.put("/api/settings", Map.of("childDayEaters", 3, "childFreeEaters", 1,
+                "preschoolLunch", Map.of("WEDNESDAY", "fish")));
+
+        Map<?, ?> withPreschoolFish = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+        var free = http.postForEntity("/api/schedule/preschool-free-days", Map.of("date", "2026-12-09"), Void.class);
+        Map<?, ?> withoutPreschool = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+
+        assertThat(free.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(batchOnWednesday(withPreschoolFish)).containsEntry("recipeName", "Kycklinggryta");
+        assertThat(batchOnWednesday(withoutPreschool)).containsEntry("recipeName", "Fiskgratäng");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> batchOnWednesday(Map<?, ?> menu) {
+        return (Map<String, Object>) ((Map<?, ?>) ((List<?>) menu.get("days")).get(2)).get("batch");
     }
 
     private void recipe(String name, String category, String... tags) {

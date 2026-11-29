@@ -72,4 +72,24 @@ class PreschoolLunchTest {
         // Mon 14 has vegetarian lunch at preschool.
         assertThat(menu.batchOn(LocalDate.of(2026, 12, 14)).orElseThrow().recipe().category()).isNotEqualTo(VEGETARIAN);
     }
+
+    @org.junit.jupiter.api.Test
+    void when_no_fish_is_needed_the_children_get_no_fish_even_if_nothing_else_fits() {
+        var onlyFish = List.of(childStew("Fiskgratäng", FISH), childStew("Laxlasagne", FISH));
+
+        var menu = propose(SHORT_MENU, onlyFish, LUNCH);
+
+        assertThat(menu.batchOn(LocalDate.of(2026, 12, 9))).isEmpty();
+        assertThat(menu.day(LocalDate.of(2026, 12, 9)).markers()).contains(MenuDay.Marker.NO_SUGGESTION);
+    }
+
+    @org.junit.jupiter.api.Test
+    void the_block_without_the_weeks_fish_never_gets_fish() {
+        var onlyFish = List.of(childStew("Fiskgratäng", FISH), childStew("Laxlasagne", FISH));
+
+        var menu = propose(LONG_MENU, onlyFish, PreschoolLunch.none());
+
+        assertThat(menu.batchOn(LocalDate.of(2026, 12, 14)).orElseThrow().recipe().category()).isEqualTo(FISH);
+        assertThat(menu.batchOn(LocalDate.of(2026, 12, 18))).isEmpty();
+    }
 }

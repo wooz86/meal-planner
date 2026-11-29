@@ -188,6 +188,19 @@ class MenuApiTest extends ApiTest {
         assertThat(((Map<?, ?>) thursday.get("batch")).get("cookingDay")).isEqualTo(true);
     }
 
+    @Test
+    void a_menu_whose_period_has_ended_can_no_longer_be_changed() {
+        Map<?, ?> menu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+        clock.set(java.time.LocalDate.of(2026, 12, 13), 10, 0);
+
+        var adjust = http.exchange("/api/menus/" + menu.get("id") + "/days/2026-12-09", org.springframework.http.HttpMethod.PATCH,
+                new org.springframework.http.HttpEntity<>(Map.of("decision", "NO_DINNER")), Map.class);
+        var swap = http.postForEntity("/api/menus/" + menu.get("id") + "/days/2026-12-09/swap", Map.of(), Map.class);
+
+        assertThat(adjust.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(swap.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
+
     @Autowired
     MenuService menuService;
 

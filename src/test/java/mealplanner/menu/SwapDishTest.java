@@ -69,4 +69,33 @@ class SwapDishTest {
                 new Alternative(CHICKEN_STEW, false),
                 new Alternative(BOLOGNESE, true));
     }
+
+    @Test
+    void choosing_the_same_recipe_for_the_next_day_of_the_block_extends_its_batch() {
+        var menu = planner().propose(input(Set.of()));
+
+        var swapped = menu.withDish(WED, CHICKEN_STEW).withDish(THU, CHICKEN_STEW);
+
+        assertThat(swapped.batches()).filteredOn(b -> b.recipe().equals(CHICKEN_STEW)).singleElement()
+                .satisfies(b -> assertThat(b.days()).containsExactly(WED, THU));
+    }
+
+    @Test
+    void a_recipe_already_elsewhere_in_the_menu_cannot_be_chosen_again() {
+        var menu = planner().propose(input(Set.of()));
+        var mondaysSoup = menu.batchOn(LocalDate.of(2026, 12, 7)).orElseThrow().recipe();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withDish(LocalDate.of(2026, 12, 11), mondaysSoup))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void a_chosen_recipe_must_fit_the_day_type() {
+        var menu = planner().propose(input(Set.of()));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withDish(WED, LENTIL_SOUP))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withDish(LocalDate.of(2026, 12, 11), BOLOGNESE))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

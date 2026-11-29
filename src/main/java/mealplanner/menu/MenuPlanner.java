@@ -31,7 +31,8 @@ import java.util.random.RandomGenerator;
  *
  * <p>Suggestion weights make child favourites more likely on child days, and weekend food and (on a weekend
  * block starting on a Friday) taco more likely in a weekend block. A taco Friday covers only the Friday; the
- * rest of that block becomes Leftovers days, so taco does not need to keep.
+ * rest of that block becomes Leftovers days, so taco does not need to keep. The same happens when no
+ * child-friendly recipe that keeps fits a block: one that doesn't keep is cooked for the first day.
  *
  * <p>Category targets narrow the candidates. When nothing fits, constraints are relaxed in this order:
  * category targets first, then the cooldown (karens) on recipes from the previous accepted menu. Child-friendly,
@@ -54,9 +55,15 @@ public final class MenuPlanner {
             DayType type = run.getFirst().dayType();
             List<LocalDate> dates = run.stream().map(ScheduleDay::date).toList();
             UnaryOperator<List<Recipe>> categoryTarget = type == DayType.CHILD_DAY
-                    ? (run == fishRun ? only(Category.FISH) : except(Category.FISH))
+                    ? (run == fishRun ? only(Category.FISH) : UnaryOperator.identity())
                     : plan::childFreeTargets;
-            Set<Category> avoid = type == DayType.CHILD_DAY ? preschoolLunchOn(input, dates) : Set.of();
+            Set<Category> avoid = java.util.EnumSet.noneOf(Category.class);
+            if (type == DayType.CHILD_DAY) {
+                avoid.addAll(preschoolLunchOn(input, dates));
+                if (run != fishRun) {
+                    avoid.add(Category.FISH); // exactly one fish: never in another block, and none when preschool gives it
+                }
+            }
             plan.cook(new Run(dates, type), categoryTarget, avoid);
         }
         return plan.menu();
@@ -133,10 +140,6 @@ public final class MenuPlanner {
         return recipes -> recipes.stream().filter(r -> r.category() == category).toList();
     }
 
-    private static UnaryOperator<List<Recipe>> except(Category category) {
-        return recipes -> recipes.stream().filter(r -> r.category() != category).toList();
-    }
-
     /** The menu being built. */
     private final class Plan {
         private final PlanningInput input;
@@ -155,13 +158,14 @@ public final class MenuPlanner {
             int eaters = type == DayType.CHILD_DAY ? input.settings().childDayEaters() : input.settings().childFreeEaters();
             List<Batch> cooked = batchesFor(run, categoryTarget, avoid);
             batches.addAll(cooked);
-            boolean tacoFriday = run.isTacoFridayCandidate() && cooked.size() == 1 && cooked.getFirst().recipe().has(Tags.TACO);
+            // A child-day block is cooked once: a batch that covers only its first day leaves Leftovers days after it.
+            boolean firstDayOnly = type == DayType.CHILD_DAY && cooked.size() == 1 && cooked.getFirst().days().size() < run.dates().size();
             for (LocalDate date : run.dates()) {
                 boolean planned = cooked.stream().anyMatch(b -> b.days().contains(date));
                 if (planned) {
                     boolean repeat = cooked.stream().anyMatch(b -> b.days().contains(date) && repeated.contains(b));
                     days.add(new MenuDay(date, type, DayDecision.RECIPE, eaters, repeat ? Set.of(Marker.REPEATED_FROM_LAST_WEEK) : Set.of()));
-                } else if (tacoFriday) {
+                } else if (firstDayOnly) {
                     days.add(new MenuDay(date, type, DayDecision.LEFTOVERS_DAY, eaters, Set.of()));
                 } else {
                     days.add(new MenuDay(date, type, DayDecision.RECIPE, eaters, Set.of(Marker.NO_SUGGESTION)));
@@ -185,6 +189,12 @@ public final class MenuPlanner {
                 if (recipe.isPresent()) {
                     boolean tacoFriday = run.isTacoFridayCandidate() && recipe.get().has(Tags.TACO);
                     return List.of(use(recipe.get(), tacoFriday ? List.of(dates.getFirst()) : dates, type));
+                }
+                if (type == DayType.CHILD_DAY) {
+                    // Nothing that keeps fits: cook once anyway, for the first day only.
+                    return choose(candidates(type, false, avoid), categoryTarget, run)
+                            .map(r -> List.of(use(r, List.of(dates.getFirst()), type)))
+                            .orElse(List.of());
                 }
             }
             var result = new ArrayList<Batch>();

@@ -41,11 +41,39 @@ public record WeeklyMenu(LocalDate start, LocalDate end, List<MenuDay> days, Lis
      */
     public WeeklyMenu withDish(LocalDate date, mealplanner.recipes.Recipe recipe) {
         MenuDay current = day(date);
-        var all = new ArrayList<>(withoutDay(batches, date));
-        all.add(new Batch(recipe, List.of(date)));
+        String required = current.dayType() == mealplanner.schedule.DayType.CHILD_DAY
+                ? mealplanner.recipes.Tags.CHILD_FRIENDLY : mealplanner.recipes.Tags.LIGHT;
+        if (!recipe.isMainCourse() || !recipe.has(required)) {
+            throw new IllegalArgumentException(recipe.name() + " is not a " + required + " main course");
+        }
+        var remaining = withoutDay(batches, date);
+        var all = new ArrayList<Batch>();
+        boolean extended = false;
+        for (Batch batch : remaining) {
+            if (!batch.recipe().equals(recipe)) {
+                all.add(batch);
+            } else if (adjoins(batch, date, current.dayType())) {
+                var dates = new ArrayList<>(batch.days());
+                dates.add(date);
+                dates.sort(null);
+                all.add(new Batch(recipe, dates));
+                extended = true;
+            } else {
+                throw new IllegalArgumentException(recipe.name() + " is already in this menu");
+            }
+        }
+        if (!extended) {
+            all.add(new Batch(recipe, List.of(date)));
+        }
         all.sort(java.util.Comparator.comparing(Batch::cookingDay));
         return new WeeklyMenu(start, end,
                 replaceDay(new MenuDay(date, current.dayType(), DayDecision.RECIPE, current.eaters(), Set.of())), all);
+    }
+
+    /** Whether a day is next to the batch and of the same day type, so the batch can simply cover it too. */
+    private boolean adjoins(Batch batch, LocalDate date, mealplanner.schedule.DayType dayType) {
+        return batch.days().stream().anyMatch(d -> Math.abs(java.time.temporal.ChronoUnit.DAYS.between(d, date)) == 1)
+                && batch.days().stream().allMatch(d -> day(d).dayType() == dayType);
     }
 
     WeeklyMenu withMarkers(LocalDate date, Set<MenuDay.Marker> markers) {

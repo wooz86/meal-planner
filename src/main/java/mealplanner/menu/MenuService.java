@@ -47,13 +47,24 @@ public class MenuService {
 
     /** Swaps the dish on one day: for the chosen recipe, or a random alternative when none is chosen. */
     public Optional<StoredMenu> swap(long menuId, LocalDate date, Long recipeId) {
-        return menus.find(menuId).map(stored -> {
+        return menus.find(menuId).map(this::stillOpen).map(stored -> {
             WeeklyMenu swapped = recipeId == null
                     ? new MenuPlanner(random).swap(stored.menu(), date, planningInput(stored))
                     : stored.menu().withDish(date, recipes.find(recipeId)
                             .orElseThrow(() -> new IllegalArgumentException("no recipe " + recipeId)));
             return menus.update(stored.id(), swapped);
         });
+    }
+
+    /**
+     * A menu whose period has ended is history: it is what the next menu's cooldown is based on, so it is kept
+     * as it was when the period ended.
+     */
+    private StoredMenu stillOpen(StoredMenu stored) {
+        if (stored.menu().end().isBefore(LocalDate.now(clock))) {
+            throw new MenuPeriodEndedException();
+        }
+        return stored;
     }
 
     private PlanningInput planningInput(StoredMenu stored) {
@@ -86,7 +97,7 @@ public class MenuService {
 
     /** Changes the day decision and/or the number of eaters of one menu day. */
     public Optional<StoredMenu> adjustDay(long menuId, LocalDate date, DayDecision decision, Integer eaters) {
-        return menus.find(menuId).map(stored -> {
+        return menus.find(menuId).map(this::stillOpen).map(stored -> {
             WeeklyMenu menu = stored.menu();
             if (decision != null && decision != menu.day(date).decision()) {
                 menu = menu.withDecision(date, decision);

@@ -71,14 +71,15 @@ class MenuPlannerTest {
     }
 
     @Test
-    void a_recipe_that_does_not_keep_only_covers_one_day() {
+    void when_no_child_friendly_recipe_that_keeps_fits_one_that_does_not_keep_covers_the_first_day_and_the_rest_is_leftovers() {
         var friedSalmon = recipe("Stekt lax", FISH, Tags.CHILD_FRIENDLY);
         var pancakes = recipe("Pannkakor", VEGETARIAN, Tags.CHILD_FRIENDLY);
 
         var menu = propose(SHORT_MENU, List.of(friedSalmon, pancakes));
 
         assertThat(menu.batchOn(LocalDate.of(2026, 12, 9)).orElseThrow().days()).containsExactly(LocalDate.of(2026, 12, 9));
-        assertThat(menu.batchOn(LocalDate.of(2026, 12, 10)).orElseThrow().days()).containsExactly(LocalDate.of(2026, 12, 10));
+        assertThat(menu.batchOn(LocalDate.of(2026, 12, 10))).isEmpty();
+        assertThat(menu.day(LocalDate.of(2026, 12, 10)).decision()).isEqualTo(DayDecision.LEFTOVERS_DAY);
     }
 
     @Test

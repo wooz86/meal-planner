@@ -33,6 +33,11 @@ public class MenuRepository {
     /** Saves a proposal, replacing any earlier proposal for the same period. */
     @Transactional
     public StoredMenu saveProposal(WeeklyMenu menu) {
+        boolean accepted = db.sql("select count(*) from weekly_menu where start_date = ? and status = 'ACCEPTED'")
+                .param(menu.start()).query(Integer.class).single() > 0;
+        if (accepted) {
+            throw new MenuAlreadyAcceptedException();
+        }
         db.sql("delete from weekly_menu where start_date = ? and status = 'PROPOSAL'").param(menu.start()).update();
         long id = db.sql("insert into weekly_menu (start_date, end_date, status) values (?, ?, 'PROPOSAL') returning id")
                 .params(menu.start(), menu.end()).query(Long.class).single();
@@ -55,6 +60,24 @@ public class MenuRepository {
                         rs.getObject(3, LocalDate.class), rs.getObject(4, LocalDate.class)})
                 .optional()
                 .map(row -> new StoredMenu((long) row[0], (MenuStatus) row[1], loadContents((long) row[0], (LocalDate) row[2], (LocalDate) row[3])));
+    }
+
+    public enum AcceptedHow { MANUAL, AUTOMATIC }
+
+    public void accept(long id, AcceptedHow how, java.time.Instant at) {
+        db.sql("update weekly_menu set status = 'ACCEPTED', accepted_how = ?, accepted_at = ? where id = ? and status = 'PROPOSAL'")
+                .params(how.name(), java.sql.Timestamp.from(at), id).update();
+    }
+
+    /** Proposals whose shopping day (first day) is before {@code today}, so they are due to be accepted. */
+    public List<Long> proposalsStartedBefore(LocalDate today) {
+        return db.sql("select id from weekly_menu where status = 'PROPOSAL' and start_date < ?").param(today).query(Long.class).list();
+    }
+
+    /** The latest accepted menu that ended before {@code start}. */
+    public Optional<StoredMenu> previousAccepted(LocalDate start) {
+        return db.sql("select id from weekly_menu where status = 'ACCEPTED' and end_date < ? order by end_date desc limit 1")
+                .param(start).query(Long.class).optional().flatMap(this::find);
     }
 
     public Optional<StoredMenu> findCovering(LocalDate date) {

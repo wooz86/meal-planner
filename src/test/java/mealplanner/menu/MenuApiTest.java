@@ -108,6 +108,57 @@ class MenuApiTest extends ApiTest {
         return (Map<String, Object>) ((Map<?, ?>) ((List<?>) menu.get("days")).get(2)).get("batch");
     }
 
+    @Test
+    void an_accepted_menu_cannot_be_regenerated() {
+        Map<?, ?> menu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+
+        Map<?, ?> accepted = http.postForObject("/api/menus/" + menu.get("id") + "/accept", null, Map.class);
+        var again = http.postForEntity("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+
+        assertThat(accepted.get("status")).isEqualTo("ACCEPTED");
+        assertThat(again.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void a_proposal_is_accepted_automatically_the_day_after_its_shopping_day() {
+        Map<?, ?> menu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+
+        clock.set(java.time.LocalDate.of(2026, 12, 7), 23, 59);
+        menuService.acceptDueMenus();
+        Map<?, ?> onShoppingDay = http.getForObject("/api/menus/" + menu.get("id"), Map.class);
+        clock.set(java.time.LocalDate.of(2026, 12, 8), 0, 1);
+        menuService.acceptDueMenus();
+        Map<?, ?> dayAfter = http.getForObject("/api/menus/" + menu.get("id"), Map.class);
+
+        assertThat(onShoppingDay.get("status")).isEqualTo("PROPOSAL");
+        assertThat(dayAfter.get("status")).isEqualTo("ACCEPTED");
+    }
+
+    @Test
+    void recipes_in_the_previous_accepted_menu_are_not_proposed_again() {
+        db.sql("delete from recipe").update();
+        recipe("Fiskgratäng", "fish", "main-course", "child-friendly", "keeps");
+        recipe("Laxlasagne", "fish", "main-course", "child-friendly", "keeps");
+        Map<?, ?> shortMenu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+        http.postForObject("/api/menus/" + shortMenu.get("id") + "/accept", null, Map.class);
+        Object lastWeeksFish = batchOnWednesday(shortMenu).get("recipeName");
+
+        // Regenerate several times: without the cooldown each proposal would repeat last week's fish half of the time.
+        for (int i = 0; i < 10; i++) {
+            Map<?, ?> longMenu = http.postForObject("/api/menus", Map.of("date", "2026-12-13"), Map.class);
+            var monday = (Map<?, ?>) ((Map<?, ?>) ((List<?>) longMenu.get("days")).get(1)).get("batch");
+            assertThat(monday.get("recipeName")).isNotEqualTo(lastWeeksFish);
+        }
+    }
+
+    @Autowired
+    MenuService menuService;
+
+    @org.junit.jupiter.api.AfterEach
+    void realTime() {
+        clock.reset();
+    }
+
     private void recipe(String name, String category, String... tags) {
         http.postForEntity("/api/recipes", Map.of("name", name, "category", category, "servings", 4, "tags", List.of(tags)), Void.class);
     }

@@ -7,6 +7,7 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
@@ -19,12 +20,21 @@ public abstract class ApiTest {
     @Autowired
     protected TestRestTemplate http;
 
+    @Autowired
+    protected TestClock clock;
+
     @TestConfiguration(proxyBeanMethods = false)
     static class Containers {
         @Bean
         @ServiceConnection
         PostgreSQLContainer<?> postgres() {
             return new PostgreSQLContainer<>("pgvector/pgvector:pg17");
+        }
+
+        @Bean
+        @Primary
+        TestClock testClock() {
+            return new TestClock(java.time.ZoneId.of("Europe/Stockholm"));
         }
     }
 }

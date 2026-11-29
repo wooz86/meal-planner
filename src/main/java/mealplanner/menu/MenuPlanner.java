@@ -34,7 +34,8 @@ import java.util.random.RandomGenerator;
  * rest of that block becomes Leftovers days, so taco does not need to keep.
  *
  * <p>Category targets narrow the candidates. When nothing fits, constraints are relaxed in this order:
- * category targets first. Child-friendly, light and preschool-lunch avoidance are never relaxed.
+ * category targets first, then the cooldown (karens) on recipes from the previous accepted menu. Child-friendly,
+ * light and preschool-lunch avoidance are never relaxed.
  */
 public final class MenuPlanner {
 
@@ -110,6 +111,7 @@ public final class MenuPlanner {
         private final List<Batch> batches = new ArrayList<>();
         private final Set<Recipe> used = new HashSet<>();
         private final Map<Category, Integer> childFreeCounts = new EnumMap<>(Category.class);
+        private final Set<Batch> repeated = new HashSet<>();
 
         Plan(PlanningInput input) {
             this.input = input;
@@ -124,7 +126,8 @@ public final class MenuPlanner {
             for (LocalDate date : run.dates()) {
                 boolean planned = cooked.stream().anyMatch(b -> b.days().contains(date));
                 if (planned) {
-                    days.add(new MenuDay(date, type, DayDecision.RECIPE, eaters, Set.of()));
+                    boolean repeat = cooked.stream().anyMatch(b -> b.days().contains(date) && repeated.contains(b));
+                    days.add(new MenuDay(date, type, DayDecision.RECIPE, eaters, repeat ? Set.of(Marker.REPEATED_FROM_LAST_WEEK) : Set.of()));
                 } else if (tacoFriday) {
                     days.add(new MenuDay(date, type, DayDecision.LEFTOVERS_DAY, eaters, Set.of()));
                 } else {
@@ -145,7 +148,7 @@ public final class MenuPlanner {
                 if (run.isTacoFridayCandidate()) {
                     candidates(type, false, avoid).stream().filter(r -> r.has(Tags.TACO) && !keeping.contains(r)).forEach(keeping::add);
                 }
-                Optional<Recipe> recipe = pick(categoryTarget.apply(keeping), run).or(() -> pick(keeping, run));
+                Optional<Recipe> recipe = choose(keeping, categoryTarget, run);
                 if (recipe.isPresent()) {
                     boolean tacoFriday = run.isTacoFridayCandidate() && recipe.get().has(Tags.TACO);
                     return List.of(use(recipe.get(), tacoFriday ? List.of(dates.getFirst()) : dates, type));
@@ -154,9 +157,18 @@ public final class MenuPlanner {
             var result = new ArrayList<Batch>();
             for (LocalDate date : dates) {
                 var any = candidates(type, false, avoid);
-                pick(categoryTarget.apply(any), run).or(() -> pick(any, run)).ifPresent(recipe -> result.add(use(recipe, List.of(date), type)));
+                choose(any, categoryTarget, run).ifPresent(recipe -> result.add(use(recipe, List.of(date), type)));
             }
             return result;
+        }
+
+        /** Picks from the pool, giving up first the category target and then the cooldown when nothing fits. */
+        private Optional<Recipe> choose(List<Recipe> pool, UnaryOperator<List<Recipe>> categoryTarget, Run run) {
+            var fresh = pool.stream().filter(r -> !input.cooldown().contains(r.id())).toList();
+            return pick(categoryTarget.apply(fresh), run)
+                    .or(() -> pick(fresh, run))
+                    .or(() -> pick(categoryTarget.apply(pool), run))
+                    .or(() -> pick(pool, run));
         }
 
         /** Weighted random choice: the weights of a recipe's applicable tags add up; no applicable tag means 1. */
@@ -199,7 +211,11 @@ public final class MenuPlanner {
             if (type == DayType.CHILD_FREE && recipe.category() != null) {
                 childFreeCounts.merge(recipe.category(), 1, Integer::sum);
             }
-            return new Batch(recipe, dates);
+            var batch = new Batch(recipe, dates);
+            if (input.cooldown().contains(recipe.id())) {
+                repeated.add(batch);
+            }
+            return batch;
         }
 
         /** Narrows to categories still wanted, and away from categories already at their maximum. */

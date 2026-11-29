@@ -36,7 +36,7 @@ class PreschoolLunchTest {
 
     static WeeklyMenu propose(LocalDate date, List<Recipe> library, PreschoolLunch lunch) {
         return new MenuPlanner(RandomGeneratorFactory.of("L64X128MixRandom").create(seed++)).propose(
-                new PlanningInput(TWO_TWO_THREE.menuPeriod(date), library, HouseholdSettings.defaults(), lunch));
+                new PlanningInput(TWO_TWO_THREE.menuPeriod(date), library, HouseholdSettings.defaults(), lunch, java.util.Set.of()));
     }
 
     @RepeatedTest(20)

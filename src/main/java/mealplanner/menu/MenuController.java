@@ -66,6 +66,11 @@ class MenuController {
         return ResponseEntity.of(menus.find(id).map(MenuView::of));
     }
 
+    @PostMapping("/{id}/accept")
+    ResponseEntity<MenuView> accept(@PathVariable long id) {
+        return ResponseEntity.of(service.accept(id).map(MenuView::of));
+    }
+
     record DayChange(DayDecision decision, Integer eaters) {
     }
 

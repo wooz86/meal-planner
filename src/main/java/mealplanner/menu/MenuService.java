@@ -18,9 +18,11 @@ public class MenuService {
     private final MenuRepository menus;
     private final SettingsRepository settings;
     private final RandomGenerator random;
+    private final java.time.Clock clock;
 
     MenuService(ScheduleRepository schedules, RecipeRepository recipes, MenuRepository menus, SettingsRepository settings,
-                RandomGenerator random) {
+                RandomGenerator random, java.time.Clock clock) {
+        this.clock = clock;
         this.schedules = schedules;
         this.recipes = recipes;
         this.menus = menus;
@@ -33,8 +35,26 @@ public class MenuService {
         var schedule = schedules.load().orElseThrow(NoScheduleException::new);
         var household = settings.load();
         var lunch = new PreschoolLunch(household.preschoolLunch(), schedules.preschoolFreeDays());
-        var input = new PlanningInput(schedule.menuPeriod(date), recipes.findAll(), household, lunch);
+        var period = schedule.menuPeriod(date);
+        var cooldown = menus.previousAccepted(period.start())
+                .map(previous -> previous.menu().batches().stream().map(b -> b.recipe().id()).collect(java.util.stream.Collectors.toSet()))
+                .orElse(java.util.Set.of());
+        var input = new PlanningInput(period, recipes.findAll(), household, lunch, cooldown);
         return menus.saveProposal(new MenuPlanner(random).propose(input));
+    }
+
+    public Optional<StoredMenu> accept(long menuId) {
+        menus.accept(menuId, MenuRepository.AcceptedHow.MANUAL, clock.instant());
+        return menus.find(menuId);
+    }
+
+    /** Accepts every proposal that has not been accepted by the day after its shopping day. */
+    @org.springframework.scheduling.annotation.Scheduled(cron = "0 5 * * * *", zone = "${mealplanner.time-zone:Europe/Stockholm}")
+    public void acceptDueMenus() {
+        LocalDate today = LocalDate.now(clock);
+        for (long id : menus.proposalsStartedBefore(today)) {
+            menus.accept(id, MenuRepository.AcceptedHow.AUTOMATIC, clock.instant());
+        }
     }
 
     /** Changes the day decision and/or the number of eaters of one menu day. */

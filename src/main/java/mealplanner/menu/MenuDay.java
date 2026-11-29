@@ -19,6 +19,8 @@ public record MenuDay(LocalDate date, DayType dayType, DayDecision decision, int
 
     public enum Marker {
         /** No recipe in the library fits this day; someone has to pick one. */
-        NO_SUGGESTION
+        NO_SUGGESTION,
+        /** The recipe was in the previous accepted menu: the cooldown gave way because nothing else fitted. */
+        REPEATED_FROM_LAST_WEEK
     }
 }

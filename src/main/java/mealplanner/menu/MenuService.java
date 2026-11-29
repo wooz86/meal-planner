@@ -16,19 +16,22 @@ public class MenuService {
     private final ScheduleRepository schedules;
     private final RecipeRepository recipes;
     private final MenuRepository menus;
+    private final SettingsRepository settings;
     private final RandomGenerator random;
 
-    MenuService(ScheduleRepository schedules, RecipeRepository recipes, MenuRepository menus, RandomGenerator random) {
+    MenuService(ScheduleRepository schedules, RecipeRepository recipes, MenuRepository menus, SettingsRepository settings,
+                RandomGenerator random) {
         this.schedules = schedules;
         this.recipes = recipes;
         this.menus = menus;
+        this.settings = settings;
         this.random = random;
     }
 
     /** Proposes a weekly menu for the period that {@code date} belongs to. */
     public StoredMenu propose(LocalDate date) {
         var schedule = schedules.load().orElseThrow(NoScheduleException::new);
-        var input = new PlanningInput(schedule.menuPeriod(date), recipes.findAll(), HouseholdSettings.defaults());
+        var input = new PlanningInput(schedule.menuPeriod(date), recipes.findAll(), settings.load());
         return menus.saveProposal(new MenuPlanner(random).propose(input));
     }
 

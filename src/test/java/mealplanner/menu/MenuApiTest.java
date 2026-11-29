@@ -21,7 +21,7 @@ class MenuApiTest extends ApiTest {
 
     @BeforeEach
     void household() {
-        for (String table : List.of("menu_day", "menu_batch", "weekly_menu", "recipe", "custody_pattern", "day_override", "moved_shopping_day")) {
+        for (String table : List.of("menu_day", "menu_batch", "weekly_menu", "recipe", "custody_pattern", "day_override", "moved_shopping_day", "household_settings")) {
             db.sql("delete from " + table).update();
         }
         http.postForEntity("/api/schedule/patterns", Map.of(

@@ -1,20 +1,31 @@
 package mealplanner.menu;
 
+import mealplanner.recipes.Category;
+
+import java.util.Map;
+
 /**
  * The household's planning settings.
  *
- * @param childDayEaters  default number of eaters on a child day
- * @param childFreeEaters default number of eaters on a child-free day
+ * @param childDayEaters   default number of eaters on a child day
+ * @param childFreeEaters  default number of eaters on a child-free day
+ * @param childFreeTargets category targets for the batches on child-free days. For child days the target is
+ *                         fixed: exactly one fish per weekly menu.
  */
-public record HouseholdSettings(int childDayEaters, int childFreeEaters) {
+public record HouseholdSettings(int childDayEaters, int childFreeEaters, Map<Category, CategoryTarget> childFreeTargets) {
 
     public HouseholdSettings {
         if (childDayEaters < 1 || childFreeEaters < 1) {
             throw new IllegalArgumentException("at least one person eats dinner on a planned day");
         }
+        childFreeTargets = childFreeTargets == null ? Map.of() : Map.copyOf(childFreeTargets);
     }
 
     public static HouseholdSettings defaults() {
-        return new HouseholdSettings(3, 1);
+        return new HouseholdSettings(3, 1, Map.of());
+    }
+
+    public HouseholdSettings withChildFreeTargets(Map<Category, CategoryTarget> targets) {
+        return new HouseholdSettings(childDayEaters, childFreeEaters, targets);
     }
 }

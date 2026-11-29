@@ -1,0 +1,73 @@
+package mealplanner.menu;
+
+import mealplanner.ApiTest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
+import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
+
+class MenuApiTest extends ApiTest {
+
+    @Autowired
+    JdbcClient db;
+
+    @BeforeEach
+    void household() {
+        for (String table : List.of("menu_day", "menu_batch", "weekly_menu", "recipe", "custody_pattern", "day_override", "moved_shopping_day")) {
+            db.sql("delete from " + table).update();
+        }
+        http.postForEntity("/api/schedule/patterns", Map.of(
+                "blocks", List.of(2, 2, 3), "startDate", "2026-11-30",
+                "shoppingRule", Map.of("preferred", "SUNDAY", "fallback", "MONDAY")), Void.class);
+        recipe("Kycklinggryta", "chicken", "main-course", "child-friendly", "keeps");
+        recipe("Linssoppa", "vegetarian", "main-course", "light", "keeps");
+        recipe("Kycklingsallad", "chicken", "main-course", "light", "keeps");
+    }
+
+    @Test
+    void a_generated_proposal_is_saved_and_can_be_read_back() {
+        var created = http.postForEntity("/api/menus", Map.of("date", "2026-12-09"), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<?, ?> menu = created.getBody();
+
+        assertThat(menu.get("start")).isEqualTo("2026-12-07");
+        assertThat(menu.get("end")).isEqualTo("2026-12-12");
+        assertThat(menu.get("status")).isEqualTo("PROPOSAL");
+        assertThat(menu.get("days")).asInstanceOf(LIST).hasSize(6);
+
+        Map<?, ?> read = http.getForObject("/api/menus/" + menu.get("id"), Map.class);
+        var wednesday = (Map<?, ?>) ((List<?>) read.get("days")).get(2);
+        assertThat(wednesday.get("date")).isEqualTo("2026-12-09");
+        assertThat(wednesday.get("dayType")).isEqualTo("CHILD_DAY");
+        assertThat(wednesday.get("decision")).isEqualTo("RECIPE");
+        assertThat(wednesday.get("eaters")).isEqualTo(3);
+        assertThat(wednesday.get("batch")).asInstanceOf(MAP)
+                .containsEntry("recipeName", "Kycklinggryta")
+                .containsEntry("cookingDay", true);
+        var thursday = (Map<?, ?>) ((List<?>) read.get("days")).get(3);
+        assertThat(thursday.get("batch")).asInstanceOf(MAP).containsEntry("cookingDay", false);
+    }
+
+    @Test
+    void generating_again_replaces_the_proposal_for_the_same_period() {
+        Map<?, ?> first = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+        Map<?, ?> second = http.postForObject("/api/menus", Map.of("date", "2026-12-10"), Map.class);
+
+        assertThat(second.get("start")).isEqualTo(first.get("start"));
+        assertThat(db.sql("select count(*) from weekly_menu").query(Integer.class).single()).isEqualTo(1);
+        Map<?, ?> byDate = http.getForObject("/api/menus?date=2026-12-11", Map.class);
+        assertThat(byDate.get("id")).isEqualTo(second.get("id"));
+    }
+
+    private void recipe(String name, String category, String... tags) {
+        http.postForEntity("/api/recipes", Map.of("name", name, "category", category, "servings", 4, "tags", List.of(tags)), Void.class);
+    }
+}

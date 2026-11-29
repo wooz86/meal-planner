@@ -4,6 +4,7 @@ import mealplanner.schedule.DayType;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -63,6 +64,16 @@ class MenuController {
     @GetMapping("/{id}")
     ResponseEntity<MenuView> get(@PathVariable long id) {
         return ResponseEntity.of(menus.find(id).map(MenuView::of));
+    }
+
+    record DayChange(DayDecision decision, Integer eaters) {
+    }
+
+    @PatchMapping("/{id}/days/{date}")
+    ResponseEntity<MenuView> adjustDay(@PathVariable long id,
+                                       @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                       @RequestBody DayChange change) {
+        return ResponseEntity.of(service.adjustDay(id, date, change.decision(), change.eaters()).map(MenuView::of));
     }
 
     @GetMapping

@@ -67,6 +67,25 @@ class MenuApiTest extends ApiTest {
         assertThat(byDate.get("id")).isEqualTo(second.get("id"));
     }
 
+    @Test
+    void a_menu_day_can_be_set_to_leftovers_day_and_get_another_number_of_eaters() {
+        Map<?, ?> menu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+
+        var response = http.exchange("/api/menus/" + menu.get("id") + "/days/2026-12-09", org.springframework.http.HttpMethod.PATCH,
+                new org.springframework.http.HttpEntity<>(Map.of("decision", "LEFTOVERS_DAY")), Map.class);
+        http.exchange("/api/menus/" + menu.get("id") + "/days/2026-12-10", org.springframework.http.HttpMethod.PATCH,
+                new org.springframework.http.HttpEntity<>(Map.of("eaters", 4)), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<?, ?> read = http.getForObject("/api/menus/" + menu.get("id"), Map.class);
+        var wednesday = (Map<?, ?>) ((List<?>) read.get("days")).get(2);
+        var thursday = (Map<?, ?>) ((List<?>) read.get("days")).get(3);
+        assertThat(wednesday.get("decision")).isEqualTo("LEFTOVERS_DAY");
+        assertThat(wednesday.get("batch")).isNull();
+        assertThat(thursday.get("eaters")).isEqualTo(4);
+        assertThat(thursday.get("batch")).asInstanceOf(MAP).containsEntry("cookingDay", true);
+    }
+
     private void recipe(String name, String category, String... tags) {
         http.postForEntity("/api/recipes", Map.of("name", name, "category", category, "servings", 4, "tags", List.of(tags)), Void.class);
     }

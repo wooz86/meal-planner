@@ -1,0 +1,14 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: mealplanner
+      POSTGRES_USER: ${DB_USER:-mealplanner}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mealplanner}
+    ports:
+      - "5432:5432"
+    volumes:
+      - mealplanner-db:/var/lib/postgresql/data
+
+volumes:
+  mealplanner-db:

@@ -151,6 +151,43 @@ class MenuApiTest extends ApiTest {
         }
     }
 
+    @Test
+    void a_dish_can_be_swapped_by_hand_and_a_recipe_swapped_out_gets_no_cooldown() {
+        db.sql("delete from recipe").update();
+        recipe("Fiskgratäng", "fish", "main-course", "child-friendly", "keeps");
+        recipe("Laxlasagne", "fish", "main-course", "child-friendly", "keeps");
+        Map<?, ?> shortMenu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+        String proposed = (String) batchOnWednesday(shortMenu).get("recipeName");
+        Map<?, ?> alternatives = http.getForObject("/api/menus/" + shortMenu.get("id") + "/days/2026-12-09/alternatives", Map.class);
+        var other = (Map<?, ?>) ((List<?>) alternatives.get("alternatives")).getFirst();
+
+        // Swap both days of the batch, so the proposed fish is never cooked.
+        for (String day : List.of("2026-12-09", "2026-12-10")) {
+            http.postForObject("/api/menus/" + shortMenu.get("id") + "/days/" + day + "/swap", Map.of("recipeId", other.get("recipeId")), Map.class);
+        }
+        http.postForObject("/api/menus/" + shortMenu.get("id") + "/accept", null, Map.class);
+        Map<?, ?> longMenu = http.postForObject("/api/menus", Map.of("date", "2026-12-13"), Map.class);
+
+        assertThat(other.get("recipeName")).isNotEqualTo(proposed);
+        assertThat(other.get("onCooldown")).isEqualTo(false);
+        var monday = (Map<?, ?>) ((Map<?, ?>) ((List<?>) longMenu.get("days")).get(1)).get("batch");
+        assertThat(monday.get("recipeName")).isEqualTo(proposed);
+    }
+
+    @Test
+    void a_random_swap_replaces_only_that_day() {
+        Map<?, ?> menu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
+        recipe("Köttfärssås", "meat", "main-course", "child-friendly", "keeps");
+
+        Map<?, ?> swapped = http.postForObject("/api/menus/" + menu.get("id") + "/days/2026-12-09/swap", Map.of(), Map.class);
+
+        var wednesday = (Map<?, ?>) ((List<?>) swapped.get("days")).get(2);
+        var thursday = (Map<?, ?>) ((List<?>) swapped.get("days")).get(3);
+        assertThat(((Map<?, ?>) wednesday.get("batch")).get("recipeName")).isEqualTo("Köttfärssås");
+        assertThat(((Map<?, ?>) thursday.get("batch")).get("recipeName")).isEqualTo("Kycklinggryta");
+        assertThat(((Map<?, ?>) thursday.get("batch")).get("cookingDay")).isEqualTo(true);
+    }
+
     @Autowired
     MenuService menuService;
 

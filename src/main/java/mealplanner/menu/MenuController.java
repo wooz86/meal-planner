@@ -71,6 +71,29 @@ class MenuController {
         return ResponseEntity.of(service.accept(id).map(MenuView::of));
     }
 
+    record AlternativeView(long recipeId, String recipeName, boolean onCooldown) {
+    }
+
+    record Alternatives(List<AlternativeView> alternatives) {
+    }
+
+    record SwapRequest(Long recipeId) {
+    }
+
+    @GetMapping("/{id}/days/{date}/alternatives")
+    ResponseEntity<Alternatives> alternatives(@PathVariable long id,
+                                              @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ResponseEntity.of(service.alternatives(id, date).map(list -> new Alternatives(list.stream()
+                .map(a -> new AlternativeView(a.recipe().id(), a.recipe().name(), a.onCooldown())).toList())));
+    }
+
+    @PostMapping("/{id}/days/{date}/swap")
+    ResponseEntity<MenuView> swap(@PathVariable long id,
+                                  @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                  @RequestBody(required = false) SwapRequest request) {
+        return ResponseEntity.of(service.swap(id, date, request == null ? null : request.recipeId()).map(MenuView::of));
+    }
+
     record DayChange(DayDecision decision, Integer eaters) {
     }
 

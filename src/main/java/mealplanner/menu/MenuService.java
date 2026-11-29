@@ -6,7 +6,11 @@ import mealplanner.schedule.ScheduleRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import mealplanner.schedule.MenuPeriod;
 import java.util.random.RandomGenerator;
 
 /** Application layer for weekly menus: gathers the planner's input, and stores what it proposes. */
@@ -33,14 +37,37 @@ public class MenuService {
     /** Proposes a weekly menu for the period that {@code date} belongs to. */
     public StoredMenu propose(LocalDate date) {
         var schedule = schedules.load().orElseThrow(NoScheduleException::new);
+        return menus.saveProposal(new MenuPlanner(random).propose(planningInput(schedule.menuPeriod(date))));
+    }
+
+    /** Recipes that could replace the dish on a menu day. */
+    public Optional<List<Alternative>> alternatives(long menuId, LocalDate date) {
+        return menus.find(menuId).map(stored -> new MenuPlanner(random).alternatives(stored.menu(), date, planningInput(stored)));
+    }
+
+    /** Swaps the dish on one day: for the chosen recipe, or a random alternative when none is chosen. */
+    public Optional<StoredMenu> swap(long menuId, LocalDate date, Long recipeId) {
+        return menus.find(menuId).map(stored -> {
+            WeeklyMenu swapped = recipeId == null
+                    ? new MenuPlanner(random).swap(stored.menu(), date, planningInput(stored))
+                    : stored.menu().withDish(date, recipes.find(recipeId)
+                            .orElseThrow(() -> new IllegalArgumentException("no recipe " + recipeId)));
+            return menus.update(stored.id(), swapped);
+        });
+    }
+
+    private PlanningInput planningInput(StoredMenu stored) {
+        var schedule = schedules.load().orElseThrow(NoScheduleException::new);
+        return planningInput(schedule.menuPeriod(stored.menu().start()));
+    }
+
+    private PlanningInput planningInput(MenuPeriod period) {
         var household = settings.load();
         var lunch = new PreschoolLunch(household.preschoolLunch(), schedules.preschoolFreeDays());
-        var period = schedule.menuPeriod(date);
         var cooldown = menus.previousAccepted(period.start())
-                .map(previous -> previous.menu().batches().stream().map(b -> b.recipe().id()).collect(java.util.stream.Collectors.toSet()))
-                .orElse(java.util.Set.of());
-        var input = new PlanningInput(period, recipes.findAll(), household, lunch, cooldown);
-        return menus.saveProposal(new MenuPlanner(random).propose(input));
+                .map(previous -> previous.menu().batches().stream().map(b -> b.recipe().id()).collect(Collectors.toSet()))
+                .orElse(Set.of());
+        return new PlanningInput(period, recipes.findAll(), household, lunch, cooldown);
     }
 
     public Optional<StoredMenu> accept(long menuId) {

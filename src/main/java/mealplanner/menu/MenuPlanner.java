@@ -62,6 +62,39 @@ public final class MenuPlanner {
         return plan.menu();
     }
 
+    /** Recipes that fit the day's day type and are not already in the menu, flagged when under cooldown. */
+    public List<Alternative> alternatives(WeeklyMenu menu, LocalDate date, PlanningInput input) {
+        DayType type = menu.day(date).dayType();
+        String required = type == DayType.CHILD_DAY ? Tags.CHILD_FRIENDLY : Tags.LIGHT;
+        var inMenu = menu.batches().stream().map(Batch::recipe).collect(java.util.stream.Collectors.toSet());
+        return input.library().stream()
+                .filter(Recipe::isMainCourse)
+                .filter(r -> r.has(required))
+                .filter(r -> !inMenu.contains(r))
+                .map(r -> new Alternative(r, input.cooldown().contains(r.id())))
+                .toList();
+    }
+
+    /**
+     * Swaps the dish on one day for a randomly chosen alternative, avoiding recipes under cooldown unless
+     * nothing else fits. The day leaves its batch; the rest of the menu is unchanged.
+     */
+    public WeeklyMenu swap(WeeklyMenu menu, LocalDate date, PlanningInput input) {
+        var alternatives = alternatives(menu, date, input);
+        var run = new Run(List.of(date), menu.day(date).dayType());
+        var plan = new Plan(input);
+        Optional<Recipe> chosen = plan.pick(alternatives.stream().filter(a -> !a.onCooldown()).map(Alternative::recipe).toList(), run)
+                .or(() -> plan.pick(alternatives.stream().map(Alternative::recipe).toList(), run));
+        if (chosen.isEmpty()) {
+            return menu;
+        }
+        var swapped = menu.withDish(date, chosen.get());
+        if (input.cooldown().contains(chosen.get().id())) {
+            swapped = swapped.withMarkers(date, Set.of(Marker.REPEATED_FROM_LAST_WEEK));
+        }
+        return swapped;
+    }
+
     /** Consecutive days of one day type. */
     private record Run(List<LocalDate> dates, DayType type) {
         boolean isWeekendBlock() {

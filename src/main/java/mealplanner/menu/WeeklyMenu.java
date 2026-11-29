@@ -35,6 +35,25 @@ public record WeeklyMenu(LocalDate start, LocalDate end, List<MenuDay> days, Lis
                 withoutDay(batches, date));
     }
 
+    /**
+     * Puts {@code recipe} on one day as a batch of its own. Only that day leaves its old batch; if it was the
+     * cooking day, the cooking of the rest moves to the next day of the old batch.
+     */
+    public WeeklyMenu withDish(LocalDate date, mealplanner.recipes.Recipe recipe) {
+        MenuDay current = day(date);
+        var all = new ArrayList<>(withoutDay(batches, date));
+        all.add(new Batch(recipe, List.of(date)));
+        all.sort(java.util.Comparator.comparing(Batch::cookingDay));
+        return new WeeklyMenu(start, end,
+                replaceDay(new MenuDay(date, current.dayType(), DayDecision.RECIPE, current.eaters(), Set.of())), all);
+    }
+
+    WeeklyMenu withMarkers(LocalDate date, Set<MenuDay.Marker> markers) {
+        MenuDay current = day(date);
+        return new WeeklyMenu(start, end,
+                replaceDay(new MenuDay(date, current.dayType(), current.decision(), current.eaters(), markers)), batches);
+    }
+
     public WeeklyMenu withEaters(LocalDate date, int eaters) {
         if (eaters < 0) {
             throw new IllegalArgumentException("eaters cannot be negative");

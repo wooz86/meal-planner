@@ -22,6 +22,7 @@ class ScheduleApiTest extends ApiTest {
     void noPatterns() {
         db.sql("delete from custody_pattern").update();
         db.sql("delete from moved_shopping_day").update();
+        db.sql("delete from day_override").update();
     }
 
     @Test
@@ -64,6 +65,35 @@ class ScheduleApiTest extends ApiTest {
 
         Map<?, ?> period = http.getForObject("/api/schedule/period?date=2026-12-13", Map.class);
         assertThat(period.get("start")).isEqualTo("2026-12-12");
+    }
+
+    @Test
+    void an_override_and_a_later_pattern_are_reflected_in_day_types() {
+        saveTwoTwoThree();
+        http.postForEntity("/api/schedule/patterns", Map.of(
+                "blocks", List.of(7, 7),
+                "startDate", "2027-01-04",
+                "effectiveFrom", "2027-01-04",
+                "shoppingRule", Map.of("preferred", "SUNDAY", "fallback", "MONDAY")), Void.class);
+        var override = http.postForEntity("/api/schedule/overrides", Map.of("date", "2026-12-02", "dayType", "CHILD_DAY"), Void.class);
+        assertThat(override.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+
+        Map<?, ?> before = http.getForObject("/api/schedule/days?from=2026-12-02&to=2026-12-02", Map.class);
+        Map<?, ?> after = http.getForObject("/api/schedule/days?from=2027-01-08&to=2027-01-08", Map.class);
+
+        assertThat(before.get("days")).asInstanceOf(LIST).containsExactly(Map.of("date", "2026-12-02", "dayType", "CHILD_DAY"));
+        assertThat(after.get("days")).asInstanceOf(LIST).containsExactly(Map.of("date", "2027-01-08", "dayType", "CHILD_DAY"));
+    }
+
+    @Test
+    void a_removed_override_falls_back_to_the_pattern() {
+        saveTwoTwoThree();
+        http.postForEntity("/api/schedule/overrides", Map.of("date", "2026-12-02", "dayType", "CHILD_DAY"), Void.class);
+
+        http.delete("/api/schedule/overrides/2026-12-02");
+
+        Map<?, ?> days = http.getForObject("/api/schedule/days?from=2026-12-02&to=2026-12-02", Map.class);
+        assertThat(days.get("days")).asInstanceOf(LIST).containsExactly(Map.of("date", "2026-12-02", "dayType", "CHILD_FREE"));
     }
 
     private void saveTwoTwoThree() {

@@ -51,11 +51,29 @@ public class ScheduleRepository {
             return Optional.empty();
         }
         var schedule = HouseholdSchedule.of(patterns.getFirst());
+        for (CustodyPattern later : patterns.subList(1, patterns.size())) {
+            schedule = schedule.withPattern(later);
+        }
+        for (var override : db.sql("select date, day_type from day_override")
+                .query((rs, n) -> new ScheduleDay(rs.getObject(1, LocalDate.class), DayType.valueOf(rs.getString(2)))).list()) {
+            schedule = schedule.withOverride(override.date(), override.dayType());
+        }
         for (var move : db.sql("select original, moved from moved_shopping_day")
                 .query((rs, n) -> new LocalDate[]{rs.getObject(1, LocalDate.class), rs.getObject(2, LocalDate.class)}).list()) {
             schedule = schedule.withMovedShoppingDay(move[0], move[1]);
         }
         return Optional.of(schedule);
+    }
+
+    public void override(LocalDate date, DayType dayType) {
+        db.sql("""
+                        insert into day_override (date, day_type) values (?, ?)
+                        on conflict (date) do update set day_type = excluded.day_type""")
+                .params(date, dayType.name()).update();
+    }
+
+    public void removeOverride(LocalDate date) {
+        db.sql("delete from day_override where date = ?").param(date).update();
     }
 
     public void moveShoppingDay(LocalDate original, LocalDate moved) {

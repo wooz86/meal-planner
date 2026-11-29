@@ -2,7 +2,9 @@ package mealplanner.schedule;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -62,6 +64,21 @@ class ScheduleController {
             throw new IllegalArgumentException("both the original and the moved shopping day are needed");
         }
         schedules.moveShoppingDay(move.original(), move.moved());
+    }
+
+    @PostMapping("/overrides")
+    @ResponseStatus(HttpStatus.CREATED)
+    void override(@RequestBody Day override) {
+        if (override.date() == null || override.dayType() == null) {
+            throw new IllegalArgumentException("an override needs a date and a day type");
+        }
+        schedules.override(override.date(), override.dayType());
+    }
+
+    @DeleteMapping("/overrides/{date}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeOverride(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        schedules.removeOverride(date);
     }
 
     @GetMapping("/period")

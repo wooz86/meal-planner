@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.Array;
 import java.sql.SQLException;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -46,7 +47,22 @@ public class ScheduleRepository {
                         new ShoppingRule(DayOfWeek.valueOf(rs.getString("shopping_preferred")),
                                 DayOfWeek.valueOf(rs.getString("shopping_fallback")))))
                 .list();
-        return patterns.isEmpty() ? Optional.empty() : Optional.of(HouseholdSchedule.of(patterns.getFirst()));
+        if (patterns.isEmpty()) {
+            return Optional.empty();
+        }
+        var schedule = HouseholdSchedule.of(patterns.getFirst());
+        for (var move : db.sql("select original, moved from moved_shopping_day")
+                .query((rs, n) -> new LocalDate[]{rs.getObject(1, LocalDate.class), rs.getObject(2, LocalDate.class)}).list()) {
+            schedule = schedule.withMovedShoppingDay(move[0], move[1]);
+        }
+        return Optional.of(schedule);
+    }
+
+    public void moveShoppingDay(LocalDate original, LocalDate moved) {
+        db.sql("""
+                        insert into moved_shopping_day (original, moved) values (?, ?)
+                        on conflict (original) do update set moved = excluded.moved""")
+                .params(original, moved).update();
     }
 
     private static List<Integer> blocks(Array array) throws SQLException {

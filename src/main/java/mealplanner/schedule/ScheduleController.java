@@ -41,6 +41,34 @@ class ScheduleController {
         schedules.save(request.toPattern());
     }
 
+    record MovedShoppingDay(LocalDate original, LocalDate moved) {
+    }
+
+    record Block(LocalDate from, LocalDate to, boolean weekendBlock) {
+    }
+
+    record Period(LocalDate start, LocalDate end, List<Day> days, List<Block> childDayBlocks) {
+        static Period of(MenuPeriod period) {
+            return new Period(period.start(), period.end(),
+                    period.days().stream().map(d -> new Day(d.date(), d.dayType())).toList(),
+                    period.childDayBlocks().stream().map(b -> new Block(b.from(), b.to(), b.isWeekendBlock())).toList());
+        }
+    }
+
+    @PostMapping("/moved-shopping-days")
+    @ResponseStatus(HttpStatus.CREATED)
+    void moveShoppingDay(@RequestBody MovedShoppingDay move) {
+        if (move.original() == null || move.moved() == null) {
+            throw new IllegalArgumentException("both the original and the moved shopping day are needed");
+        }
+        schedules.moveShoppingDay(move.original(), move.moved());
+    }
+
+    @GetMapping("/period")
+    Period period(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return Period.of(schedules.load().orElseThrow(NoScheduleException::new).menuPeriod(date));
+    }
+
     @GetMapping("/days")
     Days days(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
               @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {

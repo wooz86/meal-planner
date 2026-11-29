@@ -28,4 +28,42 @@ class HouseholdScheduleTest {
                 CHILD_DAY, CHILD_DAY, CHILD_FREE, CHILD_FREE, CHILD_DAY, CHILD_DAY, CHILD_DAY,
                 CHILD_FREE, CHILD_FREE, CHILD_DAY, CHILD_DAY, CHILD_FREE, CHILD_FREE, CHILD_FREE);
     }
+
+    @Test
+    void menu_periods_run_from_shopping_day_to_the_day_before_the_next_and_alternate_between_6_and_8_days() {
+        var schedule = twoTwoThree();
+
+        // Sunday 6 Dec is a child day, so shopping moves to Monday 7 Dec. Sunday 13 Dec is child-free.
+        var shortPeriod = schedule.menuPeriod(LocalDate.of(2026, 12, 9));
+        var longPeriod = schedule.menuPeriod(LocalDate.of(2026, 12, 13));
+
+        assertThat(shortPeriod.start()).isEqualTo(LocalDate.of(2026, 12, 7));
+        assertThat(shortPeriod.end()).isEqualTo(LocalDate.of(2026, 12, 12));
+        assertThat(longPeriod.start()).isEqualTo(LocalDate.of(2026, 12, 13));
+        assertThat(longPeriod.end()).isEqualTo(LocalDate.of(2026, 12, 20));
+        assertThat(schedule.menuPeriod(LocalDate.of(2026, 12, 20)).start()).isEqualTo(LocalDate.of(2026, 12, 13));
+        assertThat(schedule.menuPeriod(LocalDate.of(2026, 12, 21)).start()).isEqualTo(LocalDate.of(2026, 12, 21));
+    }
+
+    @Test
+    void child_day_blocks_are_classified_as_weekday_or_weekend_blocks() {
+        var schedule = twoTwoThree();
+
+        assertThat(schedule.menuPeriod(LocalDate.of(2026, 12, 7)).childDayBlocks()).containsExactly(
+                new ChildDayBlock(LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 10)));
+        var longBlocks = schedule.menuPeriod(LocalDate.of(2026, 12, 13)).childDayBlocks();
+        assertThat(longBlocks).containsExactly(
+                new ChildDayBlock(LocalDate.of(2026, 12, 14), LocalDate.of(2026, 12, 15)),
+                new ChildDayBlock(LocalDate.of(2026, 12, 18), LocalDate.of(2026, 12, 20)));
+        assertThat(longBlocks).extracting(ChildDayBlock::isWeekendBlock).containsExactly(false, true);
+    }
+
+    @Test
+    void the_shopping_day_can_be_moved_for_a_single_week() {
+        var schedule = twoTwoThree().withMovedShoppingDay(LocalDate.of(2026, 12, 13), LocalDate.of(2026, 12, 12));
+
+        assertThat(schedule.menuPeriod(LocalDate.of(2026, 12, 12)).start()).isEqualTo(LocalDate.of(2026, 12, 12));
+        assertThat(schedule.menuPeriod(LocalDate.of(2026, 12, 11)).end()).isEqualTo(LocalDate.of(2026, 12, 11));
+        assertThat(schedule.menuPeriod(LocalDate.of(2026, 12, 13)).start()).isEqualTo(LocalDate.of(2026, 12, 12));
+    }
 }

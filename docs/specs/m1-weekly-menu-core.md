@@ -117,6 +117,7 @@ A merged **shopping list**, scaled to how many people eat each batch, always fol
 56. As the parent, I want to tick the lines I already have at home, and have a tick remembered when a swap removes the line and later brings it back, so that I only export what I need to buy. (Revised: the list is prepared at home and exported to Apple Reminders or a grocery chain's app, never used in the shop.)
 57. As the parent, I want tick state stored on the server, so that all devices see the same list.
 57b. As the parent, I want the lines still to buy exported as plain text, one line per item, so that I can paste or send them to Apple Reminders or a grocery chain's app.
+57c. As the parent, I want an export for the next shopping trip that needs no menu id (today's on a shopping day, otherwise the next shopping day's), so that a phone shortcut can fetch it in one step.
 
 ### Dashboard
 
@@ -177,7 +178,7 @@ A merged **shopping list**, scaled to how many people eat each batch, always fol
 
 - Schedule: read day types, periods and blocks for a range. Create, update and delete patterns, overrides, moved shopping days, preschool lunch and preschool-free days.
 - Menus: generate a proposal for the next period, regenerate, read, set the day decision or eaters for a day, swap a recipe (random or chosen), accept.
-- Shopping list: read it for a menu, tick and untick lines, and export the unticked lines as plain text.
+- Shopping list: read it for a menu, tick and untick lines, and export the unticked lines as plain text, for a given menu or for the next shopping trip.
 - Dashboard: a single read endpoint returning `summary` (at most 255 characters), `today` and `tomorrow` (each with day decision, recipe name if any, day type and whether it is a cooking day) and `menuStatus`.
 
 ## Testing Decisions

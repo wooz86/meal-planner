@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -24,6 +25,7 @@ class ShoppingListApiTest extends ApiTest {
 
     @BeforeEach
     void aMenuWithOneChildBatch() {
+        clock.reset();
         for (String table : List.of("shopping_tick", "menu_day", "menu_batch", "weekly_menu", "recipe", "custody_pattern",
                 "day_override", "moved_shopping_day", "household_settings", "preschool_free_day")) {
             db.sql("delete from " + table).update();
@@ -106,5 +108,34 @@ class ShoppingListApiTest extends ApiTest {
         var export = http.getForEntity("/api/menus/999999/shopping-list/export", String.class);
 
         assertThat(export.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void the_next_shopping_trips_export_before_the_shopping_day_is_the_menu_that_starts_on_it() {
+        Object nextMenuId = http.postForObject("/api/menus", Map.of("date", "2026-12-13"), Map.class).get("id");
+        clock.set(LocalDate.of(2026, 12, 12), 18, 0);
+
+        var next = http.getForObject("/api/shopping-list/export/next", String.class);
+
+        assertThat(next).isNotEmpty()
+                .isEqualTo(http.getForObject("/api/menus/" + nextMenuId + "/shopping-list/export", String.class));
+    }
+
+    @Test
+    void on_the_shopping_day_the_next_shopping_trip_is_todays() {
+        clock.set(LocalDate.of(2026, 12, 7), 9, 0);
+
+        var next = http.getForObject("/api/shopping-list/export/next", String.class);
+
+        assertThat(next).isEqualTo("cod fillet 900 g\nyellow onion 1.5 pcs\n");
+    }
+
+    @Test
+    void there_is_no_export_for_the_next_shopping_trip_before_its_menu_is_made() {
+        clock.set(LocalDate.of(2026, 12, 8), 9, 0);
+
+        var next = http.getForEntity("/api/shopping-list/export/next", String.class);
+
+        assertThat(next.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 }

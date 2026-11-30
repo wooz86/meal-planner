@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Custody pattern (vårdnadsmönster): a repeating sequence of blocks of alternating day type, such as
+ * Custody pattern: a repeating sequence of blocks of alternating day type, such as
  * 2-2-3 or 7-7. The first block, starting on {@code startDate}, is child days. The pattern applies from
  * {@code effectiveFrom} until a later pattern takes over.
  */

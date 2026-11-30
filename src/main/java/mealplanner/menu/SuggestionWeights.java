@@ -1,7 +1,7 @@
 package mealplanner.menu;
 
 /**
- * Suggestion weights (förslagsvikter): how many times more likely a recipe with a tag is to be proposed.
+ * Suggestion weights: how many times more likely a recipe with a tag is to be proposed.
  * Weights of several applicable tags add up; a recipe with none of them has weight 1.
  *
  * @param childFavourite applies on child days

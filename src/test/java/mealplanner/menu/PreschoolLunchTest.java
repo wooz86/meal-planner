@@ -28,9 +28,9 @@ class PreschoolLunchTest {
             Map.of(DayOfWeek.MONDAY, VEGETARIAN, DayOfWeek.WEDNESDAY, FISH, DayOfWeek.THURSDAY, VEGETARIAN), Set.of());
 
     static final List<Recipe> LIBRARY = List.of(
-            childStew("Fiskgratäng", FISH), childStew("Laxlasagne", FISH),
-            childStew("Köttfärssås", MEAT), childStew("Kycklinggryta", CHICKEN), childStew("Linsgryta", VEGETARIAN),
-            lightStew("Linssoppa", VEGETARIAN), lightStew("Kycklingsallad", CHICKEN), lightStew("Chili", MEAT));
+            childStew("Fish gratin", FISH), childStew("Salmon lasagne", FISH),
+            childStew("Bolognese", MEAT), childStew("Chicken stew", CHICKEN), childStew("Lentil stew", VEGETARIAN),
+            lightStew("Lentil soup", VEGETARIAN), lightStew("Chicken salad", CHICKEN), lightStew("Chili", MEAT));
 
     static int seed;
 
@@ -75,7 +75,7 @@ class PreschoolLunchTest {
 
     @org.junit.jupiter.api.Test
     void when_no_fish_is_needed_the_children_get_no_fish_even_if_nothing_else_fits() {
-        var onlyFish = List.of(childStew("Fiskgratäng", FISH), childStew("Laxlasagne", FISH));
+        var onlyFish = List.of(childStew("Fish gratin", FISH), childStew("Salmon lasagne", FISH));
 
         var menu = propose(SHORT_MENU, onlyFish, LUNCH);
 
@@ -85,7 +85,7 @@ class PreschoolLunchTest {
 
     @org.junit.jupiter.api.Test
     void the_block_without_the_weeks_fish_never_gets_fish() {
-        var onlyFish = List.of(childStew("Fiskgratäng", FISH), childStew("Laxlasagne", FISH));
+        var onlyFish = List.of(childStew("Fish gratin", FISH), childStew("Salmon lasagne", FISH));
 
         var menu = propose(LONG_MENU, onlyFish, PreschoolLunch.none());
 

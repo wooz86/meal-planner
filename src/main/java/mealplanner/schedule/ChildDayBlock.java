@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Child-day block (barndagsblock): consecutive child days within one weekly menu. It is cooked as exactly one batch.
- * A weekend block (helgblock) includes a Saturday or Sunday; any other block is a weekday block (vardagsblock).
+ * Child-day block: consecutive child days within one weekly menu. It is cooked as exactly one batch.
+ * A weekend block includes a Saturday or Sunday; any other block is a weekday block.
  */
 public record ChildDayBlock(LocalDate from, LocalDate to) {
 

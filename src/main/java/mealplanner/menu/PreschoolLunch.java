@@ -9,9 +9,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Preschool lunch (förskolemat): the category the preschool serves for lunch on each weekday, from a fixed
+ * Preschool lunch: the category the preschool serves for lunch on each weekday, from a fixed
  * weekly schedule. A weekday where the preschool may serve several categories is left out and has no
- * preschool lunch. On a preschool-free day (förskolefri dag), such as a holiday or VAB, the lunch does not count.
+ * preschool lunch. On a preschool-free day, such as a holiday or a day home with a sick child, the lunch does not count.
  */
 public record PreschoolLunch(Map<DayOfWeek, Category> byWeekday, Set<LocalDate> preschoolFreeDays) {
 

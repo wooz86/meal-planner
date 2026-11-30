@@ -20,7 +20,7 @@ import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 
 /**
- * Proposes a weekly menu (förslag). Pure apart from the injected random source.
+ * Proposes a weekly menu. Pure apart from the injected random source.
  *
  * <p>Consecutive days of the same day type form a run. A run of child days (a child-day block) is cooked as
  * one batch of a child-friendly recipe that keeps; a run of child-free days gets as few batches of a light
@@ -35,7 +35,7 @@ import java.util.random.RandomGenerator;
  * child-friendly recipe that keeps fits a block: one that doesn't keep is cooked for the first day.
  *
  * <p>Category targets narrow the candidates. When nothing fits, constraints are relaxed in this order:
- * category targets first, then the cooldown (karens) on recipes from the previous accepted menu. Child-friendly,
+ * category targets first, then the cooldown on recipes from the previous accepted menu. Child-friendly,
  * light and preschool-lunch avoidance are never relaxed.
  */
 public final class MenuPlanner {
@@ -140,7 +140,7 @@ public final class MenuPlanner {
         return recipes -> recipes.stream().filter(r -> r.category() == category).toList();
     }
 
-    /** The proposal (förslag) being built. */
+    /** The proposal being built. */
     private final class Proposal {
         private final PlanningInput input;
         private final List<MenuDay> days = new ArrayList<>();

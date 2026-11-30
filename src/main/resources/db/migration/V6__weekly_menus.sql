@@ -1,4 +1,4 @@
--- A weekly menu (veckomeny) per menu period. It starts as a proposal (förslag) and is later accepted.
+-- A weekly menu per menu period. It starts as a proposal and is later accepted.
 create table weekly_menu (
     id         bigserial primary key,
     start_date date not null unique,
@@ -6,7 +6,7 @@ create table weekly_menu (
     status     text not null check (status in ('PROPOSAL', 'ACCEPTED'))
 );
 
--- Batches (satser): one cooking of a recipe. Which days a batch covers is recorded on the menu days.
+-- Batches: one cooking of a recipe. Which days a batch covers is recorded on the menu days.
 create table menu_batch (
     menu_id   bigint  not null references weekly_menu (id) on delete cascade,
     position  integer not null,

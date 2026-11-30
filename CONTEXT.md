@@ -1,217 +1,175 @@
-# Måltidsplaneraren
+# Meal planner
 
-Ett hushålls planering av middagar: vilka recept som lagas vilka dagar, styrt av när barnen bor hemma, och vad som behöver handlas för det.
+A household's dinner planning: which recipes are cooked on which days, steered by when the children live at home, and what needs to be bought for it.
 
-## Språk
+## Language
 
-Varje term har ett engelskt namn (_Engelska_) som används i kod, specar och issues. Ordlistan är källan för vad termen betyder.
+The glossary is the source of truth for what each term means. Use these names in code, specs and issues.
 
-### Recept
+### Recipes
 
-**Recept**:
-En återanvändbar beskrivning av en rätt med ingredienser, instruktioner, tid och portionsantal.
-_Engelska_: recipe
-_Undvik_: Rätt, maträtt (när receptet som sådant avses)
+**Recipe**:
+A reusable description of a dish, with ingredients, instructions, time and serving count.
+_Avoid_: Dish, meal (when the recipe itself is meant)
 
-**Huvudrätt**:
-Ett recept märkt som middagsrätt. Det är bara huvudrätter som kan väljas till en veckomeny. Biblioteket innehåller även andra recept, som desserter, bröd och såser.
-_Engelska_: main course
-_Undvik_: Middagsrecept, maträtt
+**Main course**:
+A recipe tagged as a dinner dish. Only main courses can be chosen for a weekly menu. The library also holds other recipes, such as desserts, bread and sauces.
+_Avoid_: Dinner recipe
 
-**Kategori**:
-En huvudrätts huvudsakliga proteinslag, och exakt ett av: kött, kyckling, fisk, vegetarisk.
-_Engelska_: category
-_Undvik_: Typ, sort
+**Category**:
+A main course's main protein, and exactly one of: meat, chicken, fish, vegetarian.
+_Avoid_: Type, kind
 
-**Barnvänlig**:
-En märkning på en huvudrätt som säger att barnen äter den. Barndagar väljer bara bland barnvänliga huvudrätter.
-_Engelska_: child-friendly
-_Undvik_: Favorit (det betyder vuxnas favorit och påverkar inte menyn)
+**Child-friendly**:
+A tag on a main course saying the children eat it. Child days choose only from child-friendly main courses.
+_Avoid_: Favourite (that means an adult's favourite and does not affect the menu)
 
-**Barnfavorit**:
-En märkning på en barnvänlig huvudrätt som säger att barnen själva vill ha den. Den är starkare än Barnvänlig. När menyn föreslår recept för en barndag har en barnfavorit en större chans att väljas, enligt hushållets förslagsvikter.
-_Engelska_: child favourite
+**Child favourite**:
+A tag on a child-friendly main course saying the children themselves ask for it. It is stronger than child-friendly. When the menu proposes recipes for a child day, a child favourite has a higher chance of being chosen, according to the household's suggestion weights.
 
-**Förslagsvikt**:
-Hur många gånger större chans ett recept med en viss märkning har att föreslås. Det finns en vikt för Barnfavorit (barndagar), en för Helgmat (helgblock) och en för *taco* (helgblock som börjar på en fredag). Varje vikt är en hushållsinställning, med 3 som standard, och vikterna läggs ihop när ett recept har flera märkningar. Ingen vikt gäller barnfria dagar.
-_Engelska_: suggestion weight
-_Undvik_: Favoritvikt, prioritet
+**Suggestion weight**:
+How many times more likely a recipe with a certain tag is to be proposed. There is one weight for child favourite (child days), one for weekend food (weekend blocks) and one for *taco* (weekend blocks that start on a Friday). Each weight is a household setting, 3 by default, and weights add up when a recipe has several of the tags. No weight applies on child-free days.
+_Avoid_: Favourite weight, priority
 
-**Lätt**:
-En märkning på ett recept som säger att det är lågkalorimat, och som gör att receptet kan väljas en barnfri dag. Barnfria dagar väljer bara bland lätta huvudrätter, medan barndagar väljer bland barnvänliga huvudrätter, där lätta också kan ingå.
-_Engelska_: light
-_Undvik_: Diet, nyttigt, lågkalori (som term)
+**Light**:
+A tag on a recipe saying it is low-calorie food, which lets it be chosen on a child-free day. Child-free days choose only from light main courses, while child days choose from child-friendly main courses, which may also be light.
+_Avoid_: Diet, healthy, low-calorie (as a term)
 
-**Håller**:
-En märkning på en huvudrätt som säger att rätten fortfarande är god dagen efter, till exempel en gratäng eller en gryta. Bara recept som håller får ingå i en sats som räcker till mer än en dag.
-_Engelska_: keeps
-_Undvik_: Värmbar, matlådevänlig
+**Keeps**:
+A tag on a main course saying the dish is still good the next day, such as a gratin or a stew. Only recipes that keep can be in a batch that covers more than one day.
+_Avoid_: Reheatable, lunchbox-friendly
 
-**Helgmat**:
-En märkning på en huvudrätt som säger att den är lite godare och passar en helg med barnen. Den ger receptet högre vikt när menyn föreslår recept för ett helgblock.
-_Engelska_: weekend food
-_Undvik_: Festmat, fredagsmys
+**Weekend food**:
+A tag on a main course saying it is a bit nicer and suits a weekend with the children. It gives the recipe a higher weight when the menu proposes recipes for a weekend block.
+_Avoid_: Party food, Friday treat
 
-**Nödlösning**:
-Ett recept märkt som alltid lagbart från det som normalt finns hemma, och som används när planen spricker.
-_Engelska_: emergency meal
-_Undvik_: Reservrätt, backup-recept
+**Emergency meal**:
+A recipe tagged as always cookable from what is normally at home, used when the plan falls apart.
+_Avoid_: Backup recipe, fallback dish
 
-**Märkning**:
-En etikett på ett recept, till exempel Lätt, Barnvänlig, Håller, Barnfavorit, Helgmat, Nödlösning eller en fri etikett som *taco* eller *pasta*. Ett recept kan ha flera märkningar.
-_Engelska_: tag
-_Undvik_: Tagg, flagga, etikett
+**Tag**:
+A label on a recipe, such as light, child-friendly, keeps, child favourite, weekend food, emergency meal, or a free label such as *taco* or *pasta*. A recipe can have several tags.
+_Avoid_: Label, flag
 
-**Portionsantal**:
-Hur många personer ett recept räcker till som det är skrivet.
-_Engelska_: serving count
+**Serving count**:
+How many people a recipe feeds as written.
 
-### Hushåll
+### Household
 
-**Hushåll**:
-De som äter middag hemma: en vuxen och två barn. Barnen bor där enligt barndagsschemat.
-_Engelska_: household
+**Household**:
+Those who eat dinner at home: one adult and two children. The children live there according to the household schedule.
 
-**Ätande**:
-Hur många som äter middag en viss menydag. Antalet följer av dagtypen (3 på en barndag, 1 på en barnfri dag) och kan ändras för en enskild dag.
-_Engelska_: eaters
+**Eaters**:
+How many eat dinner on a given menu day. The number follows from the day type (3 on a child day, 1 on a child-free day) and can be changed for a single day.
 
-### Schema
+### Schedule
 
-**Barndagsschema**:
-Hushållets regel för vilka dagar barnen äter middag hemma. Den består av ett eller flera vårdnadsmönster och av överstyrningar.
-_Engelska_: household schedule
-_Undvik_: Barnvecka, vårdnadsvecka
+**Household schedule**:
+The household's rule for which days the children eat dinner at home. It consists of one or more custody patterns and of overrides.
+_Avoid_: Child week, custody week
 
-**Vårdnadsmönster**:
-En upprepad följd av block med växlande dagtyp, till exempel 2-2-3, 5-2-5-2 eller 7-7, med ett startdatum och en inköpsregel. Ett visst datum styrs av det senaste mönstret som har börjat gälla.
-_Engelska_: custody pattern
-_Undvik_: Barnschema, växelschema
+**Custody pattern**:
+A repeating sequence of blocks of alternating day type, such as 2-2-3, 5-2-5-2 or 7-7, with a start date and a shopping rule. A given date follows the latest pattern that has taken effect.
+_Avoid_: Child schedule, alternating schedule
 
-**Barndag**:
-En dag då barnen enligt barndagsschemat äter middag hemma. Det är middagen som avgör, inte var barnen sover, så även en bytesdag följer den regeln.
-_Engelska_: child day
+**Child day**:
+A day on which, according to the household schedule, the children eat dinner at home. Dinner decides, not where the children sleep, so a handover day follows the same rule.
 
-**Barnfri dag**:
-En dag då barnen enligt barndagsschemat inte äter middag hemma. Om inget annat har valts får den dagbeslutet Recept, med ett lätt recept i en sats som räcker till flera dagar.
-_Engelska_: child-free day
+**Child-free day**:
+A day on which, according to the household schedule, the children do not eat dinner at home. Unless something else has been chosen, it gets the day decision Recipe, with a light recipe in a batch that covers several days.
 
-**Barndagsblock**:
-Sammanhängande barndagar inom en veckomeny. Ett barndagsblock lagas som exakt en sats.
-_Engelska_: child-day block
-_Undvik_: Barnperiod, barnhelg
+**Child-day block**:
+Consecutive child days within a weekly menu. A child-day block is cooked as exactly one batch.
+_Avoid_: Child period, kids' weekend
 
-**Helgblock**:
-Ett barndagsblock som omfattar en lördag eller söndag. Om veckomenyn har barnens val hamnar det i helgblocket. Om ett helgblock som börjar på en fredag får *taco*, täcker tacosatsen bara fredagen och resten av blocket blir Restdag. Taco behöver då inte vara märkt Håller.
-_Engelska_: weekend block
-_Undvik_: Barnhelg
+**Weekend block**:
+A child-day block that includes a Saturday or Sunday. If the weekly menu has a children's choice, it goes in the weekend block. If a weekend block that starts on a Friday gets *taco*, the taco batch covers only the Friday and the rest of the block becomes leftovers days. Taco then does not need to be tagged keeps.
+_Avoid_: Kids' weekend
 
-**Vardagsblock**:
-Ett barndagsblock som inte är ett helgblock. Om veckomenyn behöver en fisksats för barnen läggs den i ett vardagsblock när det finns ett.
-_Engelska_: weekday block
+**Weekday block**:
+A child-day block that is not a weekend block. If the weekly menu needs a fish batch for the children, it goes in a weekday block when there is one.
 
-**Förskolemat**:
-Den kategori som förskolan serverar till lunch en viss veckodag, enligt ett fast schema per veckodag. En dag där förskolan kan servera flera kategorier har ingen förskolemat och påverkar inte middagen. Ett barndagsblocks sats ska inte ha samma kategori som förskolematen på någon av blockets dagar, och förskolans fisk räknas in i barnens kategorimål för fisk.
-_Engelska_: preschool lunch
-_Undvik_: Skollunch, förskolemeny (när en enskild dags lunch avses)
+**Preschool lunch**:
+The category the preschool serves for lunch on a given weekday, following a fixed schedule per weekday. A weekday on which the preschool may serve several categories has no preschool lunch and does not affect dinner. A child-day block's batch must not have the same category as the preschool lunch on any of the block's days, and preschool fish counts towards the children's category target for fish.
+_Avoid_: School lunch, preschool menu (when a single day's lunch is meant)
 
-**Förskolefri dag**:
-En vardag som är markerad som att barnen inte äter lunch på förskolan, till exempel vid lov eller VAB. Förskolematen gäller inte den dagen.
-_Engelska_: preschool-free day
+**Preschool-free day**:
+A weekday marked as one on which the children do not eat lunch at preschool, such as a holiday or a day home with a sick child. The preschool lunch does not apply that day.
 
-**Överstyrning**:
-Ett manuellt beslut om dagtypen för en enskild dag. Den väger tyngre än mönstret, till exempel vid semester eller byten.
-_Engelska_: override
+**Override**:
+A manual decision on the day type of a single day. It wins over the custody pattern, for example during holidays or swaps.
 
-### Planering
+### Planning
 
-**Veckomeny**:
-Planen för menydagarna från en inköpsdag till och med dagen före nästa inköpsdag. Längden kan variera. Med 2-2-3 växlar den mellan 8 och 6 dagar.
-_Engelska_: weekly menu
-_Undvik_: Matsedel, plan
+**Weekly menu**:
+The plan for the menu days from one shopping day up to and including the day before the next shopping day. Its length can vary. Under 2-2-3 it alternates between 8 and 6 days.
+_Avoid_: Meal plan, plan
 
-**Förslag**:
-En veckomeny som ännu inte är antagen och som kan genereras om och ändras fritt.
-_Engelska_: proposal
-_Undvik_: Utkast
+**Proposal**:
+A weekly menu that has not been accepted yet and that can be regenerated and changed freely.
+_Avoid_: Draft
 
-**Antagen veckomeny**:
-En veckomeny som hushållet har bestämt sig för. Den antas med en knapp, och annars automatiskt dagen efter inköpsdagen. Bara antagna veckomenyer räknas i historiken.
-_Engelska_: accepted menu
-_Undvik_: Låst meny, fastställd meny
+**Accepted menu**:
+A weekly menu the household has settled on. It is accepted with a button, or otherwise automatically the day after its shopping day. Only accepted menus count in the history.
+_Avoid_: Locked menu, final menu
 
-**Karens**:
-Spärren som gör att menyn inte föreslår ett recept som ingick i föregående antagna veckomeny. Karensen gäller bara förslag. Ett recept som en person väljer själv, du eller barnen, får alltid väljas. Det som räknas är menyn som den såg ut när perioden tog slut, så ett recept som byttes bort får ingen karens. Om inget annat recept passar får karensen ge vika, och menyn visar då att receptet upprepas. Villkoren släpps i ordningen kategorimål, karens. Lätt och Barnvänlig släpps aldrig.
-_Engelska_: cooldown
-_Undvik_: Spärrtid
+**Cooldown**:
+The block that stops the menu from proposing a recipe that was in the previous accepted menu. The cooldown applies only to proposals: a recipe a person picks, the parent or the children, can always be chosen. What counts is the menu as it was when its period ended, so a recipe that was swapped out gets no cooldown. If no other recipe fits, the cooldown gives way, and the menu shows that the recipe is repeated. Constraints are relaxed in the order category targets, then cooldown. Light and child-friendly are never relaxed.
+_Avoid_: Blackout period
 
-**Kategorimål**:
-Önskat antal satser per kategori i en veckomeny, till exempel minst en fisk eller högst en kött. Ett mål eftersträvas men är aldrig ett krav. Barndagar och barnfria dagar har var sina kategorimål. För barndagar gäller exakt en fisk per veckomeny, och förskolans fisk på menyns barndagar räknas in. Om förskolan redan ger fisk innehåller menyn ingen fisksats för barnen.
-_Engelska_: category target
-_Undvik_: Fördelning, kvot
+**Category target**:
+The wished-for number of batches per category in a weekly menu, such as at least one fish or at most one meat. A target is aimed for but never a requirement. Child days and child-free days have separate category targets. For child days the target is exactly one fish per weekly menu, and preschool fish on the menu's child days counts. If the preschool already gives fish, the menu has no fish batch for the children.
+_Avoid_: Distribution, quota
 
-**Inköpsdag**:
-Den dag då hushållet storhandlar och då en ny veckomeny börjar. Den bestäms av inköpsregeln i det vårdnadsmönster som gäller, och kan flyttas manuellt en enskild vecka.
-_Engelska_: shopping day
-_Undvik_: Handlingsdag
+**Shopping day**:
+The day the household does its big shop and a new weekly menu starts. It is set by the shopping rule of the custody pattern that applies, and can be moved by hand for a single week.
+_Avoid_: Grocery day
 
-**Inköpsregel**:
-Den del av ett vårdnadsmönster som anger en önskad veckodag för storhandling och en reservdag, som används när den önskade dagen är en barndag. För 2-2-3 är det söndag med måndag som reserv.
-_Engelska_: shopping rule
+**Shopping rule**:
+The part of a custody pattern that gives a preferred weekday for the big shop and a fallback day, used when the preferred day is a child day. For 2-2-3 it is Sunday with Monday as the fallback.
 
-**Menydag**:
-En dag i veckomenyn med exakt ett dagbeslut.
-_Engelska_: menu day
+**Menu day**:
+A day of the weekly menu with exactly one day decision.
 
-**Dagbeslut**:
-Vad som gäller för middagen en menydag, och exakt ett av: Recept, Restdag eller Ingen middag. Barnens val och nödlösning beskriver hur receptet valdes och är inga egna dagbeslut.
-_Engelska_: day decision
+**Day decision**:
+What applies to dinner on a menu day, and exactly one of: Recipe, Leftovers day or No dinner. Children's choice and emergency meal describe how the recipe was chosen and are not day decisions of their own.
 
-**Sats**:
-Ett tillfälle då ett recept lagas, i en mängd som räcker till en eller flera menydagar. Ett recept ingår i högst en sats per veckomeny. Den kan bara räcka till fler än en dag om receptet håller. Menydagar med dagbeslutet Recept hör till en sats, och inköpslistan räknas per sats. En sats täcker bara menydagar av samma dagtyp och ligger helt inom en veckomeny. Den lagas på sin första menydag, som kallas tillagningsdag. Om en dag i satsen byts ut, lämnar bara den dagen satsen, och byts tillagningsdagen ut flyttas tillagningen till nästa dag i satsen.
-_Engelska_: batch
-_Undvik_: matlåda, dubbelsats (när en sats för flera dagar avses)
+**Batch**:
+One cooking of a recipe, in an amount that covers one or more menu days. A recipe is in at most one batch per weekly menu. A batch can cover more than one day only if the recipe keeps. Menu days with the day decision Recipe belong to a batch, and the shopping list is computed per batch. A batch covers only menu days of the same day type and lies entirely within one weekly menu. It is cooked on its first menu day, called the cooking day. If one day of the batch is swapped, only that day leaves the batch, and if the cooking day is swapped, the cooking moves to the next day of the batch.
+_Avoid_: Lunchbox, double batch (when a batch for several days is meant)
 
-**Tillagningsdag**:
-Den första menydagen i en sats, då rätten lagas.
-_Engelska_: cooking day
+**Cooking day**:
+The first menu day of a batch, when the dish is cooked.
 
-**Restdag**:
-Ett dagbeslut utan recept, då hushållet äter det som redan finns hemma i kyl och frys. Det kan gälla både en barndag och en barnfri dag.
-_Engelska_: leftovers day
-_Undvik_: Rester, rensdag, kylrensardag
+**Leftovers day**:
+A day decision without a recipe, when the household eats what is already at home in the fridge and freezer. It can apply to both a child day and a child-free day.
+_Avoid_: Leftovers, fridge clean-out day
 
-**Ingen middag**:
-Ett dagbeslut som innebär att ingen middag behövs hemma, till exempel för att man äter borta.
-_Engelska_: no dinner
-_Undvik_: Hoppa över, överhoppad dag
+**No dinner**:
+A day decision meaning that no dinner is needed at home, for example because the household eats out.
+_Avoid_: Skip, skipped day
 
-**Barnens val**:
-Det barndagsblock i en veckomeny där barnen bestämmer rätten. Barnens val görs bara i veckomenyer som har minst två barndagsblock. Det läggs i helgblocket om det finns ett, och aldrig i det block som har veckans fisksats. Menyn föreslår ett barnvänligt recept utan karens och väger in förslagsvikterna. Barnen kan gemensamt välja ett annat, även ett med karens. Barnen finns inte som enskilda personer i modellen.
-_Engelska_: children's choice
+**Children's choice**:
+The child-day block in a weekly menu where the children decide the recipe. It is made only in weekly menus with at least two child-day blocks. It goes in the weekend block if there is one, and never in the block that has the week's fish batch. The menu proposes a child-friendly recipe without cooldown and takes the suggestion weights into account. The children can together choose another one, even one under cooldown. The children are not modelled as individual people.
 
-### Handla
+### Shopping
 
-**Vara**:
-Det man köper i butiken, till exempel lök eller krossade tomater. Varor har ett eget register, och varje ingrediens i ett recept pekar på en vara.
-_Engelska_: item
-_Undvik_: Produkt, artikel
+**Item**:
+What you buy in the shop, such as onions or crushed tomatoes. Items have a register of their own, and every ingredient of a recipe points at an item.
+_Avoid_: Product, article
 
-**Ingrediens**:
-En rad i ett recept: en vara med mängd och enhet, och en valfri beskrivning som "hackad".
-_Engelska_: ingredient
+**Ingredient**:
+A line of a recipe: an item with quantity and unit, and an optional note such as "chopped".
 
-**Inköpslista**:
-De ingredienser som veckomenyns satser kräver, sammanslagna per vara (mängder i olika slags enheter, som styck och gram, hålls isär) och delade av hushållet med gemensam bockstatus. Listan följer alltid menyn som den ser ut nu, men en vara som redan är bockad ligger kvar även om den inte längre behövs. En nödlösning lägger aldrig till något på listan.
-_Engelska_: shopping list
-_Undvik_: Handlingslista, shoppinglista
+**Shopping list**:
+The ingredients the weekly menu's batches need, merged per item (amounts in different kinds of unit, such as pieces and grams, are kept apart) and shared by the household with a common tick state. The list always follows the menu as it is now, but an item that is already ticked stays even when it is no longer needed. An emergency meal never adds anything to the list.
+_Avoid_: Grocery list
 
-**Baslista**:
-Hushållets fasta basvaror, till exempel mjölk, bröd och ägg, som ska fyllas på vid varje inköpsrunda. De visas som en egen grupp på inköpslistan och slås aldrig ihop med receptens ingredienser.
-_Engelska_: staples list
-_Undvik_: Stapelvaror, standardlista
+**Staples list**:
+The household's fixed staples, such as milk, bread and eggs, to be topped up on every shopping trip. They show as a group of their own on the shopping list and are never merged with the recipes' ingredients.
+_Avoid_: Default list
 
-## Utanför domänen
+## Out of scope
 
-- **Frysinventarie**: portioner och datum i frysen modelleras inte (beslut 2026-11-28).
-- **Tema**: menyn har inga teman per veckodag. Med ett barndagsblock per sats bestäms barnsatserna redan av fiskmålet och barnens val (beslut 2026-11-29).
+- **Freezer inventory**: portions and dates in the freezer are not modelled (decided 2026-11-28).
+- **Themes**: the menu has no themes per weekday. With one batch per child-day block, the children's batches are already decided by the fish target and the children's choice (decided 2026-11-29).

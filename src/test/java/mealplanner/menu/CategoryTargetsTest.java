@@ -24,10 +24,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CategoryTargetsTest {
 
     static final List<Recipe> LIBRARY = List.of(
-            childStew("Fiskgratäng", FISH), childStew("Laxlasagne", FISH),
-            childStew("Köttfärssås", MEAT), childStew("Kycklinggryta", CHICKEN), childStew("Linsgryta", VEGETARIAN),
-            lightStew("Linssoppa", VEGETARIAN), lightStew("Kycklingsallad", CHICKEN), lightStew("Chili", MEAT),
-            lightStew("Fisksoppa", FISH));
+            childStew("Fish gratin", FISH), childStew("Salmon lasagne", FISH),
+            childStew("Bolognese", MEAT), childStew("Chicken stew", CHICKEN), childStew("Lentil stew", VEGETARIAN),
+            lightStew("Lentil soup", VEGETARIAN), lightStew("Chicken salad", CHICKEN), lightStew("Chili", MEAT),
+            lightStew("Fish soup", FISH));
 
     static int seed;
 
@@ -84,7 +84,7 @@ class CategoryTargetsTest {
 
     @Test
     void a_maximum_that_cannot_be_kept_gives_way_instead_of_leaving_a_day_without_food() {
-        var onlyMeat = List.of(childStew("Köttfärssås", MEAT), lightStew("Chili", MEAT), lightStew("Gulaschsoppa", MEAT));
+        var onlyMeat = List.of(childStew("Bolognese", MEAT), lightStew("Chili", MEAT), lightStew("Goulash soup", MEAT));
         var settings = HouseholdSettings.defaults().withChildFreeTargets(Map.of(MEAT, new CategoryTarget(0, 0)));
 
         var menu = propose(SHORT_MENU, onlyMeat, settings);

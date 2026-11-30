@@ -21,7 +21,7 @@ class AdjustMenuTest {
 
     final WeeklyMenu menu = new MenuPlanner(RandomGenerator.of("L64X128MixRandom")).propose(new PlanningInput(
             TWO_TWO_THREE.menuPeriod(SHORT_MENU),
-            List.of(childStew("Kycklinggryta", CHICKEN), lightStew("Linssoppa", VEGETARIAN), lightStew("Grönsakssoppa", VEGETARIAN)),
+            List.of(childStew("Chicken stew", CHICKEN), lightStew("Lentil soup", VEGETARIAN), lightStew("Vegetable soup", VEGETARIAN)),
             HouseholdSettings.defaults()));
 
     @Test

@@ -1,7 +1,7 @@
 package mealplanner.menu;
 
 /**
- * Category target (kategorimål): the wished-for number of batches of one category in a weekly menu. A target
+ * Category target: the wished-for number of batches of one category in a weekly menu. A target
  * is aimed for but never a requirement.
  *
  * @param min at least this many batches; null means no minimum

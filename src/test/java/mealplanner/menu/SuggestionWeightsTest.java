@@ -25,7 +25,7 @@ class SuggestionWeightsTest {
     static final LocalDate FRIDAY = LocalDate.of(2026, 12, 18);
     static final LocalDate SATURDAY = LocalDate.of(2026, 12, 19);
     static final LocalDate SUNDAY = LocalDate.of(2026, 12, 20);
-    static final Recipe FISH_STEW = childStew("Fiskgratäng", FISH);
+    static final Recipe FISH_STEW = childStew("Fish gratin", FISH);
 
     static WeeklyMenu propose(long seed, List<Recipe> library) {
         return new MenuPlanner(RandomGeneratorFactory.of("L64X128MixRandom").create(seed)).propose(
@@ -42,9 +42,9 @@ class SuggestionWeightsTest {
 
     @Test
     void a_child_favourite_is_three_times_as_likely_as_another_child_friendly_recipe() {
-        var favourite = childStew("Pannkakor i ugn", VEGETARIAN, Tags.CHILD_FAVOURITE);
-        var library = List.of(FISH_STEW, favourite, childStew("Köttfärssås", MEAT), childStew("Kycklinggryta", CHICKEN),
-                childStew("Linsgryta", VEGETARIAN));
+        var favourite = childStew("Oven pancakes", VEGETARIAN, Tags.CHILD_FAVOURITE);
+        var library = List.of(FISH_STEW, favourite, childStew("Bolognese", MEAT), childStew("Chicken stew", CHICKEN),
+                childStew("Lentil stew", VEGETARIAN));
 
         // Weights 3, 1, 1, 1: the favourite should be chosen half of the time.
         assertThat(weekendShare(favourite, library)).isBetween(0.45, 0.55);
@@ -52,10 +52,10 @@ class SuggestionWeightsTest {
 
     @Test
     void weekend_food_is_more_likely_in_a_weekend_block_and_weights_add_up() {
-        var stroganoff = childStew("Biff Stroganoff", MEAT, Tags.WEEKEND_FOOD);
+        var stroganoff = childStew("Beef stroganoff", MEAT, Tags.WEEKEND_FOOD);
         var favouriteWeekend = childStew("Enchiladas", MEAT, Tags.WEEKEND_FOOD, Tags.CHILD_FAVOURITE);
-        var library = List.of(FISH_STEW, stroganoff, favouriteWeekend, childStew("Kycklinggryta", CHICKEN),
-                childStew("Linsgryta", VEGETARIAN));
+        var library = List.of(FISH_STEW, stroganoff, favouriteWeekend, childStew("Chicken stew", CHICKEN),
+                childStew("Lentil stew", VEGETARIAN));
 
         // Weights 3, 3 + 3 = 6, 1, 1 out of 11.
         assertThat(weekendShare(stroganoff, library)).isBetween(0.24, 0.31);
@@ -65,8 +65,8 @@ class SuggestionWeightsTest {
     @Test
     void taco_is_more_likely_in_a_weekend_block_that_starts_on_a_friday() {
         var taco = recipe("Tacos", MEAT, Tags.CHILD_FRIENDLY, Tags.TACO);
-        var library = List.of(FISH_STEW, taco, childStew("Kycklinggryta", CHICKEN), childStew("Linsgryta", VEGETARIAN),
-                childStew("Köttfärssås", MEAT));
+        var library = List.of(FISH_STEW, taco, childStew("Chicken stew", CHICKEN), childStew("Lentil stew", VEGETARIAN),
+                childStew("Bolognese", MEAT));
 
         assertThat(weekendShare(taco, library)).isBetween(0.45, 0.55);
     }
@@ -85,8 +85,8 @@ class SuggestionWeightsTest {
 
     @Test
     void weights_do_not_apply_on_child_free_days() {
-        var favourite = Fixtures.lightStew("Kycklingsallad", CHICKEN, Tags.CHILD_FAVOURITE, Tags.WEEKEND_FOOD);
-        var library = List.of(FISH_STEW, childStew("Köttfärssås", MEAT), favourite, Fixtures.lightStew("Linssoppa", VEGETARIAN));
+        var favourite = Fixtures.lightStew("Chicken salad", CHICKEN, Tags.CHILD_FAVOURITE, Tags.WEEKEND_FOOD);
+        var library = List.of(FISH_STEW, childStew("Bolognese", MEAT), favourite, Fixtures.lightStew("Lentil soup", VEGETARIAN));
         // Sunday 13 Dec is a single child-free day; two light recipes compete for it.
         LocalDate sunday13 = LocalDate.of(2026, 12, 13);
 

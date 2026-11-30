@@ -1,4 +1,4 @@
--- An item (vara) is what you buy in the shop. Every ingredient points at one.
+-- An item is what you buy in the shop. Every ingredient points at one.
 create table item (
     id   bigserial primary key,
     name text not null unique
@@ -14,7 +14,7 @@ create table recipe (
     instructions        text    not null default ''
 );
 
--- Tags (märkningar): known ones such as main-course, child-friendly, keeps, and free ones such as taco.
+-- Tags: known ones such as main-course, child-friendly, keeps, and free ones such as taco.
 create table recipe_tag (
     recipe_id bigint not null references recipe (id) on delete cascade,
     tag       text   not null,

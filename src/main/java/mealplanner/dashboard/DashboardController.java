@@ -62,18 +62,18 @@ class DashboardController {
     }
 
     static String summary(Dinner today, Dinner tomorrow) {
-        String text = "Idag: " + describe(today) + (today.cookingDay() ? " (laga idag)" : "") + ". Imorgon: " + describe(tomorrow) + ".";
+        String text = "Today: " + describe(today) + (today.cookingDay() ? " (cook today)" : "") + ". Tomorrow: " + describe(tomorrow) + ".";
         return text.length() <= MAX_SUMMARY ? text : text.substring(0, MAX_SUMMARY - 1) + "…";
     }
 
     private static String describe(Dinner dinner) {
         if (dinner.decision() == null) {
-            return "ingen meny";
+            return "no menu";
         }
         return switch (dinner.decision()) {
-            case RECIPE -> dinner.recipeName() != null ? dinner.recipeName() : "inget recept valt";
-            case LEFTOVERS_DAY -> "restdag";
-            case NO_DINNER -> "ingen middag";
+            case RECIPE -> dinner.recipeName() != null ? dinner.recipeName() : "no recipe chosen";
+            case LEFTOVERS_DAY -> "leftovers day";
+            case NO_DINNER -> "no dinner";
         };
     }
 }

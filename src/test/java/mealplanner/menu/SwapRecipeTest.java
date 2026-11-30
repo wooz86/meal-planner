@@ -23,10 +23,10 @@ class SwapRecipeTest {
 
     static final LocalDate WED = LocalDate.of(2026, 12, 9);
     static final LocalDate THU = LocalDate.of(2026, 12, 10);
-    static final Recipe FISH_GRATIN = childStew("Fiskgratäng", FISH);
-    static final Recipe CHICKEN_STEW = childStew("Kycklinggryta", CHICKEN);
-    static final Recipe BOLOGNESE = childStew("Köttfärssås", MEAT);
-    static final Recipe LENTIL_SOUP = lightStew("Linssoppa", VEGETARIAN);
+    static final Recipe FISH_GRATIN = childStew("Fish gratin", FISH);
+    static final Recipe CHICKEN_STEW = childStew("Chicken stew", CHICKEN);
+    static final Recipe BOLOGNESE = childStew("Bolognese", MEAT);
+    static final Recipe LENTIL_SOUP = lightStew("Lentil soup", VEGETARIAN);
     static int seed;
 
     static PlanningInput input(Set<Long> cooldown) {

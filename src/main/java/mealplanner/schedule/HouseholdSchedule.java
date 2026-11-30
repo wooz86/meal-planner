@@ -9,11 +9,11 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * The household's child-day schedule (barndagsschema) and everything derived from it: day types,
- * shopping days (inköpsdagar) and the menu periods between them.
+ * The household's child-day schedule and everything derived from it: day types,
+ * shopping days and the menu periods between them.
  *
  * <p>A date is governed by the custody pattern with the latest effective date on or before it. A day
- * override (överstyrning) wins over the pattern. A manually moved shopping day wins over the shopping rule.
+ * override wins over the pattern. A manually moved shopping day wins over the shopping rule.
  */
 public final class HouseholdSchedule {
 

@@ -39,42 +39,42 @@ class ShoppingListTest {
     @Test
     void ingredients_are_scaled_by_everyone_who_eats_the_batch_divided_by_the_serving_count() {
         // Wed–Thu, three eaters each day: six portions from a recipe for four.
-        var gratin = recipe(1, 4, ingredient("torskfilé", "600", "g"), ingredient("gul lök", "1", "st"));
+        var gratin = recipe(1, 4, ingredient("cod fillet", "600", "g"), ingredient("yellow onion", "1", "pcs"));
         var menu = new WeeklyMenu(WED, THU,
                 List.of(day(WED, DayType.CHILD_DAY, DayDecision.RECIPE, 3), day(THU, DayType.CHILD_DAY, DayDecision.RECIPE, 3)),
                 List.of(new Batch(gratin, List.of(WED, THU))));
 
         assertThat(ShoppingList.of(menu).lines()).containsExactly(
-                new ShoppingLine("gul lök", new BigDecimal("1.5"), "st"),
-                new ShoppingLine("torskfilé", new BigDecimal("900"), "g"));
+                new ShoppingLine("cod fillet", new BigDecimal("900"), "g"),
+                new ShoppingLine("yellow onion", new BigDecimal("1.5"), "pcs"));
     }
 
     @Test
     void the_same_item_is_merged_across_batches_and_metric_units_are_converted() {
-        var soup = recipe(1, 2, ingredient("gul lök", "200", "g"), ingredient("grädde", "2", "dl"), ingredient("olja", "1", "msk"));
-        var stew = recipe(2, 2, ingredient("gul lök", "0,5".replace(',', '.'), "kg"), ingredient("grädde", "1", "l"),
-                ingredient("olja", "2", "tsk"), ingredient("gul lök", "1", "st"));
+        var soup = recipe(1, 2, ingredient("yellow onion", "200", "g"), ingredient("cream", "2", "dl"), ingredient("oil", "1", "tbsp"));
+        var stew = recipe(2, 2, ingredient("yellow onion", "0,5".replace(',', '.'), "kg"), ingredient("cream", "1", "l"),
+                ingredient("oil", "2", "tsp"), ingredient("yellow onion", "1", "pcs"));
         var menu = new WeeklyMenu(MON, TUE,
                 List.of(day(MON, DayType.CHILD_FREE, DayDecision.RECIPE, 2), day(TUE, DayType.CHILD_FREE, DayDecision.RECIPE, 2)),
                 List.of(new Batch(soup, List.of(MON)), new Batch(stew, List.of(TUE))));
 
         assertThat(ShoppingList.of(menu).lines()).containsExactly(
-                new ShoppingLine("grädde", new BigDecimal("1200"), "ml"),
-                new ShoppingLine("gul lök", new BigDecimal("700"), "g"),
-                new ShoppingLine("gul lök", new BigDecimal("1"), "st"),
-                new ShoppingLine("olja", new BigDecimal("25"), "ml"));
+                new ShoppingLine("cream", new BigDecimal("1200"), "ml"),
+                new ShoppingLine("oil", new BigDecimal("25"), "ml"),
+                new ShoppingLine("yellow onion", new BigDecimal("700"), "g"),
+                new ShoppingLine("yellow onion", new BigDecimal("1"), "pcs"));
     }
 
     @Test
     void leftovers_days_and_no_dinner_add_nothing_and_unquantified_ingredients_are_listed_once() {
-        var pasta = recipe(1, 4, ingredient("spaghetti", "400", "g"), ingredient("salt och svartpeppar", null, null));
+        var pasta = recipe(1, 4, ingredient("spaghetti", "400", "g"), ingredient("salt and black pepper", null, null));
         var menu = new WeeklyMenu(MON, WED,
                 List.of(day(MON, DayType.CHILD_DAY, DayDecision.RECIPE, 4), day(TUE, DayType.CHILD_DAY, DayDecision.LEFTOVERS_DAY, 3),
                         day(WED, DayType.CHILD_DAY, DayDecision.NO_DINNER, 3)),
                 List.of(new Batch(pasta, List.of(MON))));
 
         assertThat(ShoppingList.of(menu).lines()).containsExactly(
-                new ShoppingLine("salt och svartpeppar", null, null),
+                new ShoppingLine("salt and black pepper", null, null),
                 new ShoppingLine("spaghetti", new BigDecimal("400"), "g"));
     }
 }

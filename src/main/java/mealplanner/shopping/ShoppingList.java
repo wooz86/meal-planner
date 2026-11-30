@@ -15,18 +15,22 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Shopping list (inköpslista): the ingredients the weekly menu's batches need, merged per item. Each batch's
+ * Shopping list: the ingredients the weekly menu's batches need, merged per item. Each batch's
  * ingredients are scaled by the portions it covers (eaters summed over its days) divided by the recipe's
  * serving count. Metric weights and volumes are converted so they add up; amounts in other units, such as
  * pieces, stay on lines of their own.
+ *
+ * <p>Spoon measures are accepted in English (tbsp, tsp, pinch) and, because the household's recipe library is
+ * written in Swedish, also as the Swedish abbreviations msk, tsk and krm.
  */
 public record ShoppingList(List<ShoppingLine> lines) {
 
-    private static final Map<String, Conversion> METRIC = Map.of(
-            "g", new Conversion("g", 1), "hg", new Conversion("g", 100), "kg", new Conversion("g", 1000),
-            "ml", new Conversion("ml", 1), "cl", new Conversion("ml", 10), "dl", new Conversion("ml", 100),
-            "l", new Conversion("ml", 1000), "msk", new Conversion("ml", 15), "tsk", new Conversion("ml", 5),
-            "krm", new Conversion("ml", 1));
+    private static final Map<String, Conversion> METRIC = Map.ofEntries(
+            Map.entry("g", new Conversion("g", 1)), Map.entry("hg", new Conversion("g", 100)), Map.entry("kg", new Conversion("g", 1000)),
+            Map.entry("ml", new Conversion("ml", 1)), Map.entry("cl", new Conversion("ml", 10)), Map.entry("dl", new Conversion("ml", 100)),
+            Map.entry("l", new Conversion("ml", 1000)),
+            Map.entry("tbsp", new Conversion("ml", 15)), Map.entry("tsp", new Conversion("ml", 5)), Map.entry("pinch", new Conversion("ml", 1)),
+            Map.entry("msk", new Conversion("ml", 15)), Map.entry("tsk", new Conversion("ml", 5)), Map.entry("krm", new Conversion("ml", 1)));
 
     public ShoppingList {
         lines = List.copyOf(lines);

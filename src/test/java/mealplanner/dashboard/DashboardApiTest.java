@@ -28,7 +28,7 @@ class DashboardApiTest extends ApiTest {
         http.postForEntity("/api/schedule/patterns", Map.of(
                 "blocks", List.of(2, 2, 3), "startDate", "2026-11-30",
                 "shoppingRule", Map.of("preferred", "SUNDAY", "fallback", "MONDAY")), Void.class);
-        http.postForEntity("/api/recipes", Map.of("name", "Fiskgratäng", "category", "fish", "servings", 4,
+        http.postForEntity("/api/recipes", Map.of("name", "Fish gratin", "category", "fish", "servings", 4,
                 "tags", List.of("main-course", "child-friendly", "keeps")), Void.class);
         Map<?, ?> menu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
         http.exchange("/api/menus/" + menu.get("id") + "/days/2026-12-11", org.springframework.http.HttpMethod.PATCH,
@@ -51,11 +51,11 @@ class DashboardApiTest extends ApiTest {
 
         assertThat(dashboard.get("today")).asInstanceOf(MAP)
                 .containsEntry("date", "2026-12-09").containsEntry("decision", "RECIPE")
-                .containsEntry("recipeName", "Fiskgratäng").containsEntry("dayType", "CHILD_DAY").containsEntry("cookingDay", true);
+                .containsEntry("recipeName", "Fish gratin").containsEntry("dayType", "CHILD_DAY").containsEntry("cookingDay", true);
         assertThat(dashboard.get("tomorrow")).asInstanceOf(MAP)
-                .containsEntry("recipeName", "Fiskgratäng").containsEntry("cookingDay", false);
+                .containsEntry("recipeName", "Fish gratin").containsEntry("cookingDay", false);
         assertThat(dashboard.get("menuStatus")).isEqualTo("PROPOSAL");
-        assertThat((String) dashboard.get("summary")).hasSizeLessThanOrEqualTo(255).contains("Fiskgratäng");
+        assertThat((String) dashboard.get("summary")).hasSizeLessThanOrEqualTo(255).contains("Fish gratin");
     }
 
     @Test

@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 import java.util.Arrays;
 
-/** A main course's main protein (kategori). */
+/** A main course's main protein. */
 public enum Category {
     MEAT("meat"), CHICKEN("chicken"), FISH("fish"), VEGETARIAN("vegetarian");
 

@@ -52,6 +52,6 @@ If your output contradicts an existing ADR, surface it explicitly rather than si
 
 ## Language
 
-`CONTEXT.md` and the ADRs are written in Swedish. When writing in English (specs, issues, code identifiers), use a consistent English name for each glossary term and give the Swedish term in parentheses on first use, e.g. "batch (sats)". The glossary remains the source of truth for meaning.
+Everything in this repo is written in English: code, comments, docs, specs, issues and commit messages. Use the glossary's term names exactly. The one exception is data: the household's recipe library is written in Swedish, so recipe names, item names and Swedish unit abbreviations (msk, tsk, krm, st) appear in imported data.
 
 Layout for this repo: **single-context** (`CONTEXT.md` and `docs/adr/` at the repo root).

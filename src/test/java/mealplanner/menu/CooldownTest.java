@@ -31,10 +31,10 @@ class CooldownTest {
 
     @RepeatedTest(20)
     void a_recipe_from_the_previous_accepted_menu_is_not_proposed_when_something_else_fits() {
-        var lastWeek = childStew("Fiskgratäng", FISH);
-        var other = childStew("Laxlasagne", FISH);
+        var lastWeek = childStew("Fish gratin", FISH);
+        var other = childStew("Salmon lasagne", FISH);
 
-        var menu = propose(List.of(lastWeek, other, lightStew("Linssoppa", VEGETARIAN)), Set.of(lastWeek));
+        var menu = propose(List.of(lastWeek, other, lightStew("Lentil soup", VEGETARIAN)), Set.of(lastWeek));
 
         assertThat(menu.batchOn(WED).orElseThrow().recipe()).isEqualTo(other);
         assertThat(menu.day(WED).markers()).doesNotContain(MenuDay.Marker.REPEATED_FROM_LAST_WEEK);
@@ -42,7 +42,7 @@ class CooldownTest {
 
     @RepeatedTest(5)
     void the_cooldown_gives_way_when_nothing_else_fits_and_the_repeat_is_marked() {
-        var lastWeek = childStew("Fiskgratäng", FISH);
+        var lastWeek = childStew("Fish gratin", FISH);
 
         var menu = propose(List.of(lastWeek), Set.of(lastWeek));
 
@@ -53,10 +53,10 @@ class CooldownTest {
 
     @RepeatedTest(20)
     void the_category_target_gives_way_before_the_cooldown_does() {
-        var lastWeeksFish = childStew("Fiskgratäng", FISH);
-        var chicken = childStew("Kycklinggryta", CHICKEN);
+        var lastWeeksFish = childStew("Fish gratin", FISH);
+        var chicken = childStew("Chicken stew", CHICKEN);
 
-        var menu = propose(List.of(lastWeeksFish, chicken, childStew("Köttfärssås", MEAT)), Set.of(lastWeeksFish));
+        var menu = propose(List.of(lastWeeksFish, chicken, childStew("Bolognese", MEAT)), Set.of(lastWeeksFish));
 
         assertThat(menu.batchOn(WED).orElseThrow().recipe()).isNotEqualTo(lastWeeksFish);
     }

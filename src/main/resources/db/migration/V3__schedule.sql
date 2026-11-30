@@ -1,4 +1,4 @@
--- Custody patterns (vårdnadsmönster). The pattern with the latest effective_from on or before a date applies.
+-- Custody patterns. The pattern with the latest effective_from on or before a date applies.
 create table custody_pattern (
     id                 bigserial primary key,
     blocks             integer[] not null,

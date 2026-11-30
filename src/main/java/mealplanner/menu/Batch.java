@@ -6,8 +6,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Batch (sats): one cooking of a recipe, in an amount that covers one or more menu days. It is cooked on its
- * first day, the cooking day (tillagningsdag).
+ * Batch: one cooking of a recipe, in an amount that covers one or more menu days. It is cooked on its
+ * first day, the cooking day.
  */
 public record Batch(Recipe recipe, List<LocalDate> days) {
 

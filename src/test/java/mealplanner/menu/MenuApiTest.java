@@ -27,9 +27,9 @@ class MenuApiTest extends ApiTest {
         http.postForEntity("/api/schedule/patterns", Map.of(
                 "blocks", List.of(2, 2, 3), "startDate", "2026-11-30",
                 "shoppingRule", Map.of("preferred", "SUNDAY", "fallback", "MONDAY")), Void.class);
-        recipe("Kycklinggryta", "chicken", "main-course", "child-friendly", "keeps");
-        recipe("Linssoppa", "vegetarian", "main-course", "light", "keeps");
-        recipe("Kycklingsallad", "chicken", "main-course", "light", "keeps");
+        recipe("Chicken stew", "chicken", "main-course", "child-friendly", "keeps");
+        recipe("Lentil soup", "vegetarian", "main-course", "light", "keeps");
+        recipe("Chicken salad", "chicken", "main-course", "light", "keeps");
     }
 
     @Test
@@ -50,7 +50,7 @@ class MenuApiTest extends ApiTest {
         assertThat(wednesday.get("decision")).isEqualTo("RECIPE");
         assertThat(wednesday.get("eaters")).isEqualTo(3);
         assertThat(wednesday.get("batch")).asInstanceOf(MAP)
-                .containsEntry("recipeName", "Kycklinggryta")
+                .containsEntry("recipeName", "Chicken stew")
                 .containsEntry("cookingDay", true);
         var thursday = (Map<?, ?>) ((List<?>) read.get("days")).get(3);
         assertThat(thursday.get("batch")).asInstanceOf(MAP).containsEntry("cookingDay", false);
@@ -89,8 +89,8 @@ class MenuApiTest extends ApiTest {
     @Test
     void preschool_lunch_and_preschool_free_days_steer_the_childrens_fish() {
         db.sql("delete from recipe").update();
-        recipe("Fiskgratäng", "fish", "main-course", "child-friendly", "keeps");
-        recipe("Kycklinggryta", "chicken", "main-course", "child-friendly", "keeps");
+        recipe("Fish gratin", "fish", "main-course", "child-friendly", "keeps");
+        recipe("Chicken stew", "chicken", "main-course", "child-friendly", "keeps");
         http.put("/api/settings", Map.of("childDayEaters", 3, "childFreeEaters", 1,
                 "preschoolLunch", Map.of("WEDNESDAY", "fish")));
 
@@ -99,8 +99,8 @@ class MenuApiTest extends ApiTest {
         Map<?, ?> withoutPreschool = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
 
         assertThat(free.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(batchOnWednesday(withPreschoolFish)).containsEntry("recipeName", "Kycklinggryta");
-        assertThat(batchOnWednesday(withoutPreschool)).containsEntry("recipeName", "Fiskgratäng");
+        assertThat(batchOnWednesday(withPreschoolFish)).containsEntry("recipeName", "Chicken stew");
+        assertThat(batchOnWednesday(withoutPreschool)).containsEntry("recipeName", "Fish gratin");
     }
 
     @SuppressWarnings("unchecked")
@@ -137,8 +137,8 @@ class MenuApiTest extends ApiTest {
     @Test
     void recipes_in_the_previous_accepted_menu_are_not_proposed_again() {
         db.sql("delete from recipe").update();
-        recipe("Fiskgratäng", "fish", "main-course", "child-friendly", "keeps");
-        recipe("Laxlasagne", "fish", "main-course", "child-friendly", "keeps");
+        recipe("Fish gratin", "fish", "main-course", "child-friendly", "keeps");
+        recipe("Salmon lasagne", "fish", "main-course", "child-friendly", "keeps");
         Map<?, ?> shortMenu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
         http.postForObject("/api/menus/" + shortMenu.get("id") + "/accept", null, Map.class);
         Object lastWeeksFish = batchOnWednesday(shortMenu).get("recipeName");
@@ -154,8 +154,8 @@ class MenuApiTest extends ApiTest {
     @Test
     void a_recipe_can_be_swapped_by_hand_and_a_recipe_swapped_out_gets_no_cooldown() {
         db.sql("delete from recipe").update();
-        recipe("Fiskgratäng", "fish", "main-course", "child-friendly", "keeps");
-        recipe("Laxlasagne", "fish", "main-course", "child-friendly", "keeps");
+        recipe("Fish gratin", "fish", "main-course", "child-friendly", "keeps");
+        recipe("Salmon lasagne", "fish", "main-course", "child-friendly", "keeps");
         Map<?, ?> shortMenu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
         String proposed = (String) batchOnWednesday(shortMenu).get("recipeName");
         Map<?, ?> alternatives = http.getForObject("/api/menus/" + shortMenu.get("id") + "/days/2026-12-09/alternatives", Map.class);
@@ -177,14 +177,14 @@ class MenuApiTest extends ApiTest {
     @Test
     void a_random_swap_replaces_only_that_day() {
         Map<?, ?> menu = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class);
-        recipe("Köttfärssås", "meat", "main-course", "child-friendly", "keeps");
+        recipe("Bolognese", "meat", "main-course", "child-friendly", "keeps");
 
         Map<?, ?> swapped = http.postForObject("/api/menus/" + menu.get("id") + "/days/2026-12-09/swap", Map.of(), Map.class);
 
         var wednesday = (Map<?, ?>) ((List<?>) swapped.get("days")).get(2);
         var thursday = (Map<?, ?>) ((List<?>) swapped.get("days")).get(3);
-        assertThat(((Map<?, ?>) wednesday.get("batch")).get("recipeName")).isEqualTo("Köttfärssås");
-        assertThat(((Map<?, ?>) thursday.get("batch")).get("recipeName")).isEqualTo("Kycklinggryta");
+        assertThat(((Map<?, ?>) wednesday.get("batch")).get("recipeName")).isEqualTo("Bolognese");
+        assertThat(((Map<?, ?>) thursday.get("batch")).get("recipeName")).isEqualTo("Chicken stew");
         assertThat(((Map<?, ?>) thursday.get("batch")).get("cookingDay")).isEqualTo(true);
     }
 

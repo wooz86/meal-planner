@@ -30,13 +30,13 @@ class ShoppingListApiTest extends ApiTest {
         http.postForEntity("/api/schedule/patterns", Map.of(
                 "blocks", List.of(2, 2, 3), "startDate", "2026-11-30",
                 "shoppingRule", Map.of("preferred", "SUNDAY", "fallback", "MONDAY")), Void.class);
-        http.postForEntity("/api/recipes", Map.of("name", "Fiskgratäng", "category", "fish", "servings", 4,
+        http.postForEntity("/api/recipes", Map.of("name", "Fish gratin", "category", "fish", "servings", 4,
                 "tags", List.of("main-course", "child-friendly", "keeps"),
-                "ingredients", List.of(Map.of("item", "torskfilé", "quantity", 600, "unit", "g"),
-                        Map.of("item", "gul lök", "quantity", 1, "unit", "st"))), Void.class);
-        bologneseId = http.postForObject("/api/recipes", Map.of("name", "Köttfärssås", "category", "meat", "servings", 4,
+                "ingredients", List.of(Map.of("item", "cod fillet", "quantity", 600, "unit", "g"),
+                        Map.of("item", "yellow onion", "quantity", 1, "unit", "pcs"))), Void.class);
+        bologneseId = http.postForObject("/api/recipes", Map.of("name", "Bolognese", "category", "meat", "servings", 4,
                 "tags", List.of("main-course", "child-friendly"),
-                "ingredients", List.of(Map.of("item", "nötfärs", "quantity", 500, "unit", "g"))), Map.class).get("id");
+                "ingredients", List.of(Map.of("item", "minced beef", "quantity", 500, "unit", "g"))), Map.class).get("id");
         menuId = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class).get("id");
     }
 
@@ -46,13 +46,13 @@ class ShoppingListApiTest extends ApiTest {
 
         // Wed–Thu, three eaters each day: six portions of a recipe for four.
         assertThat(list.get("lines")).asInstanceOf(LIST).containsExactly(
-                Map.of("item", "gul lök", "quantity", 1.5, "unit", "st", "ticked", false),
-                Map.of("item", "torskfilé", "quantity", 900, "unit", "g", "ticked", false));
+                Map.of("item", "cod fillet", "quantity", 900, "unit", "g", "ticked", false),
+                Map.of("item", "yellow onion", "quantity", 1.5, "unit", "pcs", "ticked", false));
     }
 
     @Test
     void a_ticked_item_stays_ticked_and_on_the_list_when_the_menu_no_longer_needs_it() {
-        var tick = http.postForEntity("/api/menus/" + menuId + "/shopping-list/ticks", Map.of("item", "torskfilé", "unit", "g"), Void.class);
+        var tick = http.postForEntity("/api/menus/" + menuId + "/shopping-list/ticks", Map.of("item", "cod fillet", "unit", "g"), Void.class);
         assertThat(tick.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         for (String day : List.of("2026-12-09", "2026-12-10")) {
@@ -61,17 +61,18 @@ class ShoppingListApiTest extends ApiTest {
         Map<?, ?> list = http.getForObject("/api/menus/" + menuId + "/shopping-list", Map.class);
 
         assertThat(list.get("lines")).asInstanceOf(LIST).containsExactly(
-                Map.of("item", "nötfärs", "quantity", 750, "unit", "g", "ticked", false),
-                Map.of("item", "torskfilé", "quantity", 900, "unit", "g", "ticked", true));
+                Map.of("item", "cod fillet", "quantity", 900, "unit", "g", "ticked", true),
+                Map.of("item", "minced beef", "quantity", 750, "unit", "g", "ticked", false));
     }
 
     @Test
     void an_item_can_be_unticked() {
-        http.postForEntity("/api/menus/" + menuId + "/shopping-list/ticks", Map.of("item", "gul lök", "unit", "st"), Void.class);
+        http.postForEntity("/api/menus/" + menuId + "/shopping-list/ticks", Map.of("item", "yellow onion", "unit", "pcs"), Void.class);
 
-        http.postForEntity("/api/menus/" + menuId + "/shopping-list/unticks", Map.of("item", "gul lök", "unit", "st"), Void.class);
+        http.postForEntity("/api/menus/" + menuId + "/shopping-list/unticks", Map.of("item", "yellow onion", "unit", "pcs"), Void.class);
 
         Map<?, ?> list = http.getForObject("/api/menus/" + menuId + "/shopping-list", Map.class);
-        assertThat(((Map<?, ?>) ((List<?>) list.get("lines")).getFirst()).get("ticked")).isEqualTo(false);
+        assertThat((List<?>) list.get("lines")).filteredOn(l -> "yellow onion".equals(((Map<?, ?>) l).get("item")))
+                .singleElement().satisfies(l -> assertThat(((Map<?, ?>) l).get("ticked")).isEqualTo(false));
     }
 }

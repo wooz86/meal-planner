@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** Weekly menu (veckomeny): the menu days from one shopping day up to the day before the next, and their batches. */
+/** Weekly menu: the menu days from one shopping day up to the day before the next, and their batches. */
 public record WeeklyMenu(LocalDate start, LocalDate end, List<MenuDay> days, List<Batch> batches) {
 
     public WeeklyMenu {

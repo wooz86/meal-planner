@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A recipe (recept). Only main courses have a category and can be chosen for a weekly menu.
+ * A recipe. Only main courses have a category and can be chosen for a weekly menu.
  *
- * @param servings          serving count (portionsantal): how many people the recipe feeds as written
+ * @param servings          serving count: how many people the recipe feeds as written
  * @param servingsDefaulted true when the serving count was not given and the default of 4 was used
  */
 public record Recipe(

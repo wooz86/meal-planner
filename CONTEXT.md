@@ -106,11 +106,11 @@ The plan for the menu days from one shopping day up to and including the day bef
 _Avoid_: Meal plan, plan
 
 **Proposal**:
-A weekly menu that has not been accepted yet and that can be regenerated and changed freely.
+A weekly menu that has not been accepted yet and that can be regenerated and changed freely. A change to the household schedule within its period (an override, a preschool-free day or a moved shopping day) replaces it with a new proposal.
 _Avoid_: Draft
 
 **Accepted menu**:
-A weekly menu the household has settled on. It is accepted with a button, or otherwise automatically the day after its shopping day. Only accepted menus count in the history.
+A weekly menu the household has settled on. It is accepted with a button, or otherwise automatically the day after its shopping day. Only accepted menus count in the history. The household schedule can no longer change within an accepted menu's period: the food has been bought, so the menu is only adjusted day by day.
 _Avoid_: Locked menu, final menu
 
 **Cooldown**:
@@ -158,11 +158,19 @@ The child-day block in a weekly menu where the children decide the recipe. It is
 What you buy in the shop, such as onions or crushed tomatoes. Items have a register of their own, and every ingredient of a recipe points at an item.
 _Avoid_: Product, article
 
+**Shop section**:
+The part of the shop where an item is found, such as fruit and vegetables, dairy, meat and fish, pantry or frozen. Every item belongs to one shop section, or to Other until one is set. The shopping list is grouped by shop section.
+_Avoid_: Aisle, department, item category (category is reserved for main courses)
+
 **Ingredient**:
 A line of a recipe: an item with quantity and unit, and an optional note such as "chopped".
 
 **Shopping list**:
-The ingredients the weekly menu's batches need, merged per item (amounts in different kinds of unit, such as pieces and grams, are kept apart) and shared by the household with a common tick state. The list always follows the menu as it is now, but an item that is already ticked stays even when it is no longer needed. An emergency meal never adds anything to the list.
+The ingredients the weekly menu's batches need, merged per item (amounts in different kinds of unit, such as pieces and grams, are kept apart) and shared by the household. It is prepared at home and then exported to the app used in the shop (Apple Reminders or a grocery chain's app); it is never used to shop from. The list always follows the menu as it is now: a line the menu no longer needs leaves the list, and if it comes back it is still ticked. An emergency meal never adds anything to the list.
+
+**Ticked line**:
+A line on the shopping list that the household already has at home, so it is left out when the list is exported. Ticking never means "bought".
+_Avoid_: Checked off, done, bought
 _Avoid_: Grocery list
 
 **Staples list**:

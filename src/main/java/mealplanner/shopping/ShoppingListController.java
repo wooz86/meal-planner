@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/api/menus/{menuId}/shopping-list")
@@ -30,6 +33,16 @@ class ShoppingListController {
     @GetMapping
     ResponseEntity<Lines> get(@PathVariable long menuId) {
         return ResponseEntity.of(shopping.lines(menuId).map(Lines::new));
+    }
+
+    /** The lines still to buy, as plain text for Apple Reminders or a grocery chain's app: one line per item. */
+    @GetMapping(value = "/export", produces = "text/plain;charset=UTF-8")
+    ResponseEntity<String> export(@PathVariable long menuId) {
+        return ResponseEntity.of(shopping.lines(menuId).map(lines -> lines.stream()
+                .filter(line -> !line.ticked())
+                .map(line -> Stream.of(line.item(), line.quantity() == null ? null : line.quantity().toPlainString(), line.unit())
+                        .filter(Objects::nonNull).collect(Collectors.joining(" ")) + "\n")
+                .collect(Collectors.joining())));
     }
 
     @PostMapping("/ticks")

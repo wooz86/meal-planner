@@ -52,6 +52,6 @@ If your output contradicts an existing ADR, surface it explicitly rather than si
 
 ## Language
 
-Everything in this repo is written in English: code, comments, docs, specs, issues and commit messages. Use the glossary's term names exactly. The one exception is data: the household's recipe library is written in Swedish, so recipe names, item names and Swedish unit abbreviations (msk, tsk, krm, st) appear in imported data.
+Everything in this repo is written in English: code, comments, docs, specs, issues and commit messages. Use the glossary's term names exactly. The one exception is data: the household's recipe library is written in Swedish, so recipe names, item names and Swedish unit abbreviations (msk, tsk, krm, st) appear in imported data. The second exception is user-facing UI text, which is Swedish: every string lives in one translations file in the frontend, keyed by English names, and code, components and tests use the English keys and glossary terms.
 
 Layout for this repo: **single-context** (`CONTEXT.md` and `docs/adr/` at the repo root).

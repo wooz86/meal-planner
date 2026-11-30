@@ -185,7 +185,7 @@ Backup job (cron) ── pg_dump ── rclone ──► Google Drive
 - DoD: unit tests · tested by hand
 
 **T1-5 Shopping list merged per item (M)**
-- AC: ingredients are computed per batch and scaled by eaters divided by serving count · merged per item · metric units are converted, and pieces and weights are kept apart · the list follows the menu, but ticked items stay · leftovers days and no dinner add no items · the tick state is stored in the database
+- AC: ingredients are computed per batch and scaled by eaters divided by serving count · merged per item · metric units are converted, and pieces and weights are kept apart · the list follows the menu, and a ticked line (already at home) is remembered if it leaves and comes back · leftovers days and no dinner add no items · the tick state is stored in the database
 - DoD: tests with overlapping items and with scaling
 
 **T1-6 UI: recipe list and recipe view (M)**
@@ -202,15 +202,15 @@ Backup job (cron) ── pg_dump ── rclone ──► Google Drive
 - **Prerequisite:** 64 of the 67 files in `./import` are empty and must be copied again.
 
 **T1-9 UI: weekly menu and shopping list (M)**
-- AC: the period is shown day by day, with child day or child-free day and the preschool lunch · the batches and the cooking day are visible · a day decision per day · the day type can be overridden, the shopping day moved and preschool-free days marked · the buttons "generate new", "swap recipe" and "accept menu" work · the menu shows whether it is a proposal or accepted · the shopping list can be ticked · large touch targets
-- DoD: walked through at mobile width: generate → accept → open the list → tick
+- AC: the period is shown day by day, with child day or child-free day and the preschool lunch · the batches and the cooking day are visible · a day decision per day · the day type can be overridden, the shopping day moved and preschool-free days marked · the buttons "generate new", "swap recipe" and "accept menu" work · the menu shows whether it is a proposal or accepted · lines already at home can be ticked · large touch targets
+- DoD: walked through at mobile width: generate → accept → open the list → tick what is at home → export
 
 **T1-9b Dashboard endpoint (S)**, *new*. A compact endpoint, such as `/api/dashboard/today`, that Home Assistant can read (see T2-10).
 - AC: the endpoint returns today's and tomorrow's dinner (recipe, leftovers day or no dinner), the day type, whether it is a cooking day and whether the menu is accepted · a short summary fits in at most 255 characters, and the details are separate fields · the server works out "today" in the household's time zone
 - DoD: unit tests for date boundaries (midnight, shopping day, between two menus)
 
 **T1-10 Copy the shopping list as text (S)**
-- AC: the list is copied or shared as plain text, grouped, without ticked items
+- AC: the list is copied or shared as plain text, grouped, without ticked items (they are already at home), ready for Apple Reminders or a grocery chain's app
 - DoD: tested on the phone
 
 ## Phase 1B: children's choice, emergency meals and the staples list (M1B)

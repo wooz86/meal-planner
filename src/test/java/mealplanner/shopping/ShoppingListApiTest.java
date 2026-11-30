@@ -20,6 +20,7 @@ class ShoppingListApiTest extends ApiTest {
 
     Object menuId;
     Object bologneseId;
+    Object fishGratinId;
 
     @BeforeEach
     void aMenuWithOneChildBatch() {
@@ -30,13 +31,13 @@ class ShoppingListApiTest extends ApiTest {
         http.postForEntity("/api/schedule/patterns", Map.of(
                 "blocks", List.of(2, 2, 3), "startDate", "2026-11-30",
                 "shoppingRule", Map.of("preferred", "SUNDAY", "fallback", "MONDAY")), Void.class);
-        http.postForEntity("/api/recipes", Map.of("name", "Fish gratin", "category", "fish", "servings", 4,
+        fishGratinId = http.postForObject("/api/recipes", Map.of("name", "Fish gratin", "category", "fish", "servings", 4,
                 "tags", List.of("main-course", "child-friendly", "keeps"),
                 "ingredients", List.of(Map.of("item", "cod fillet", "quantity", 600, "unit", "g"),
-                        Map.of("item", "yellow onion", "quantity", 1, "unit", "pcs"))), Void.class);
+                        Map.of("item", "yellow onion", "quantity", 1, "unit", "pcs"))), Map.class).get("id");
         bologneseId = http.postForObject("/api/recipes", Map.of("name", "Bolognese", "category", "meat", "servings", 4,
                 "tags", List.of("main-course", "child-friendly"),
-                "ingredients", List.of(Map.of("item", "minced beef", "quantity", 500, "unit", "g"))), Map.class).get("id");
+                "ingredients", List.of(Map.of("item", "minced beef", "quantity", 500, "unit", "g"), Map.of("item", "salt"))), Map.class).get("id");
         menuId = http.postForObject("/api/menus", Map.of("date", "2026-12-07"), Map.class).get("id");
     }
 
@@ -51,18 +52,21 @@ class ShoppingListApiTest extends ApiTest {
     }
 
     @Test
-    void a_ticked_item_stays_ticked_and_on_the_list_when_the_menu_no_longer_needs_it() {
+    void a_ticked_line_leaves_the_list_when_the_menu_no_longer_needs_it_and_returns_ticked_when_it_does() {
         var tick = http.postForEntity("/api/menus/" + menuId + "/shopping-list/ticks", Map.of("item", "cod fillet", "unit", "g"), Void.class);
         assertThat(tick.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
         for (String day : List.of("2026-12-09", "2026-12-10")) {
             http.postForObject("/api/menus/" + menuId + "/days/" + day + "/swap", Map.of("recipeId", bologneseId), Map.class);
         }
-        Map<?, ?> list = http.getForObject("/api/menus/" + menuId + "/shopping-list", Map.class);
+        Map<?, ?> withoutFish = http.getForObject("/api/menus/" + menuId + "/shopping-list", Map.class);
+        assertThat(((List<?>) withoutFish.get("lines")).stream().map(l -> (Object) ((Map<?, ?>) l).get("item")).toList())
+                .containsExactly("minced beef", "salt");
 
-        assertThat(list.get("lines")).asInstanceOf(LIST).containsExactly(
-                Map.of("item", "cod fillet", "quantity", 900, "unit", "g", "ticked", true),
-                Map.of("item", "minced beef", "quantity", 750, "unit", "g", "ticked", false));
+        http.postForObject("/api/menus/" + menuId + "/days/2026-12-10/swap", Map.of("recipeId", fishGratinId), Map.class);
+        Map<?, ?> fishAgain = http.getForObject("/api/menus/" + menuId + "/shopping-list", Map.class);
+        assertThat(fishAgain.get("lines")).asInstanceOf(LIST).contains(
+                Map.of("item", "cod fillet", "quantity", 450, "unit", "g", "ticked", true));
     }
 
     @Test
@@ -74,5 +78,33 @@ class ShoppingListApiTest extends ApiTest {
         Map<?, ?> list = http.getForObject("/api/menus/" + menuId + "/shopping-list", Map.class);
         assertThat((List<?>) list.get("lines")).filteredOn(l -> "yellow onion".equals(((Map<?, ?>) l).get("item")))
                 .singleElement().satisfies(l -> assertThat(((Map<?, ?>) l).get("ticked")).isEqualTo(false));
+    }
+
+    @Test
+    void the_export_is_plain_text_with_one_line_per_item_still_to_buy() {
+        http.postForEntity("/api/menus/" + menuId + "/shopping-list/ticks", Map.of("item", "yellow onion", "unit", "pcs"), Void.class);
+
+        var export = http.getForEntity("/api/menus/" + menuId + "/shopping-list/export", String.class);
+
+        assertThat(export.getHeaders().getContentType().toString()).isEqualTo("text/plain;charset=UTF-8");
+        assertThat(export.getBody()).isEqualTo("cod fillet 900 g\n");
+    }
+
+    @Test
+    void an_item_without_a_quantity_is_exported_by_name_only() {
+        for (String day : List.of("2026-12-09", "2026-12-10")) {
+            http.postForObject("/api/menus/" + menuId + "/days/" + day + "/swap", Map.of("recipeId", bologneseId), Map.class);
+        }
+
+        var export = http.getForObject("/api/menus/" + menuId + "/shopping-list/export", String.class);
+
+        assertThat(export).isEqualTo("minced beef 750 g\nsalt\n");
+    }
+
+    @Test
+    void there_is_no_export_for_an_unknown_menu() {
+        var export = http.getForEntity("/api/menus/999999/shopping-list/export", String.class);
+
+        assertThat(export.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 }

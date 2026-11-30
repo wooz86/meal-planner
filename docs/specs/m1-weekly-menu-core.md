@@ -114,8 +114,9 @@ A merged **shopping list**, scaled to how many people eat each batch, always fol
 53. As the parent, I want piece counts and weights for the same item kept as separate sub-lines, so that nothing is converted incorrectly.
 54. As the parent, I want Leftovers day and No dinner to add nothing to the list, so that I don't overbuy.
 55. As the parent, I want the list to always follow the current menu, so that swaps show up immediately.
-56. As the parent, I want items I already ticked to stay ticked and on the list, even if the menu changes, so that what I bought stays visible.
+56. As the parent, I want to tick the lines I already have at home, and have a tick remembered when a swap removes the line and later brings it back, so that I only export what I need to buy. (Revised: the list is prepared at home and exported to Apple Reminders or a grocery chain's app, never used in the shop.)
 57. As the parent, I want tick state stored on the server, so that all devices see the same list.
+57b. As the parent, I want the lines still to buy exported as plain text, one line per item, so that I can paste or send them to Apple Reminders or a grocery chain's app.
 
 ### Dashboard
 
@@ -145,7 +146,7 @@ A merged **shopping list**, scaled to how many people eat each batch, always fol
   Swapping a recipe is also an operation here. It takes a menu and a day plus an optional chosen recipe, and returns the new menu.
 
   Constraint relaxation order: category targets, then cooldown. Child-friendly and light are never relaxed. Preschool-lunch avoidance applies only to single-category weekdays.
-- **Shopping list module.** Pure. Input: a menu and the recipes with ingredients pointing at items. Output: merged lines per item, scaled per batch. Persisted tick state is merged in by the application layer, with ticked items kept even when they are no longer needed.
+- **Shopping list module.** Pure. Input: a menu and the recipes with ingredients pointing at items. Output: merged lines per item, scaled per batch. Persisted tick state is merged in by the application layer. A tick is remembered per item and unit, but only lines the current menu needs are shown.
 - **Menu lifecycle (application layer).** It stores proposals and accepted menus, handles the accept action, runs a daily job that auto-accepts a menu the day after its shopping day, and records the end-of-period menu that cooldown uses. The clock is injected.
 - **HTTP API.** REST over JSON under `/api`. It is the secondary seam.
 
@@ -176,7 +177,7 @@ A merged **shopping list**, scaled to how many people eat each batch, always fol
 
 - Schedule: read day types, periods and blocks for a range. Create, update and delete patterns, overrides, moved shopping days, preschool lunch and preschool-free days.
 - Menus: generate a proposal for the next period, regenerate, read, set the day decision or eaters for a day, swap a recipe (random or chosen), accept.
-- Shopping list: read it for a menu, tick and untick lines.
+- Shopping list: read it for a menu, tick and untick lines, and export the unticked lines as plain text.
 - Dashboard: a single read endpoint returning `summary` (at most 255 characters), `today` and `tomorrow` (each with day decision, recipe name if any, day type and whether it is a cooking day) and `menuStatus`.
 
 ## Testing Decisions
@@ -197,7 +198,7 @@ A merged **shopping list**, scaled to how many people eat each batch, always fol
   - accept by button
   - automatic acceptance the day after the shopping day, with the clock injected
   - cooldown based on the end-of-period menu, including a recipe swapped out before it was cooked
-  - the shopping list recomputing after a swap while ticked items stay
+  - the shopping list recomputing after a swap, with ticks remembered
   - the dashboard endpoint around midnight, on the shopping day and between menus
 - **Prior art:** none, because the repo has no code yet. This spec sets the pattern, with JUnit 5, Testcontainers for Postgres and Spring Boot's HTTP test support.
 

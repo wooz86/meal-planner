@@ -5,17 +5,17 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The shared shopping list of a weekly menu: always computed from the menu as it is now, merged with the
- * tick state stored on the server. A ticked line stays on the list even when the menu no longer needs it.
+ * tick state stored on the server. A ticked line is one the household already has at home, so it is left out
+ * when the list is exported. Ticks are remembered per item and unit, so a line the menu stops needing leaves
+ * the list and comes back ticked if the menu needs it again.
  */
 @Service
 public class ShoppingListService {
@@ -33,32 +33,24 @@ public class ShoppingListService {
 
     public Optional<List<Line>> lines(long menuId) {
         return menus.find(menuId).map(stored -> {
-            Map<String, ShoppingLine> ticked = ticks(menuId);
-            var lines = new ArrayList<Line>();
-            var current = new LinkedHashMap<String, ShoppingLine>();
-            ShoppingList.of(stored.menu()).lines().forEach(l -> current.put(key(l.item(), l.unit()), l));
-            current.forEach((key, l) -> lines.add(new Line(l.item(), l.quantity(), l.unit(), ticked.containsKey(key))));
-            ticked.forEach((key, l) -> {
-                if (!current.containsKey(key)) {
-                    lines.add(new Line(l.item(), l.quantity(), l.unit(), true));
-                }
-            });
-            lines.sort(Comparator.comparing(Line::item).thenComparing(l -> Objects.toString(l.unit(), "")));
-            return lines;
+            Set<String> ticked = ticks(menuId);
+            return ShoppingList.of(stored.menu()).lines().stream()
+                    .map(l -> new Line(l.item(), l.quantity(), l.unit(), ticked.contains(key(l.item(), l.unit()))))
+                    .sorted(Comparator.comparing(Line::item).thenComparing(l -> Objects.toString(l.unit(), "")))
+                    .toList();
         });
     }
 
-    /** Ticks a line of the current list, remembering the quantity it had. */
+    /** Ticks a line of the current list: the household already has it at home. */
     public boolean tick(long menuId, String item, String unit) {
-        var line = menus.find(menuId).flatMap(stored -> ShoppingList.of(stored.menu()).lines().stream()
-                .filter(l -> l.item().equals(item) && Objects.equals(l.unit(), unit)).findFirst());
-        if (line.isEmpty()) {
+        boolean onTheList = menus.find(menuId).stream()
+                .flatMap(stored -> ShoppingList.of(stored.menu()).lines().stream())
+                .anyMatch(l -> l.item().equals(item) && Objects.equals(l.unit(), unit));
+        if (!onTheList) {
             return false;
         }
-        db.sql("""
-                        insert into shopping_tick (menu_id, item, unit, quantity) values (?, ?, ?, ?)
-                        on conflict (menu_id, item, unit) do update set quantity = excluded.quantity""")
-                .params(menuId, item, unit == null ? "" : unit, line.get().quantity()).update();
+        db.sql("insert into shopping_tick (menu_id, item, unit) values (?, ?, ?) on conflict do nothing")
+                .params(menuId, item, unit == null ? "" : unit).update();
         return true;
     }
 
@@ -67,24 +59,13 @@ public class ShoppingListService {
                 .params(menuId, item, unit == null ? "" : unit).update();
     }
 
-    private Map<String, ShoppingLine> ticks(long menuId) {
-        var ticks = new LinkedHashMap<String, ShoppingLine>();
-        db.sql("select item, unit, quantity from shopping_tick where menu_id = ?").param(menuId)
-                .query((rs, n) -> new ShoppingLine(rs.getString(1), strip(rs.getBigDecimal(3)), rs.getString(2).isEmpty() ? null : rs.getString(2)))
-                .list()
-                .forEach(l -> ticks.put(key(l.item(), l.unit()), l));
-        return ticks;
+    private Set<String> ticks(long menuId) {
+        return Set.copyOf(db.sql("select item, unit from shopping_tick where menu_id = ?").param(menuId)
+                .query((rs, n) -> key(rs.getString(1), rs.getString(2).isEmpty() ? null : rs.getString(2)))
+                .list());
     }
 
     private static String key(String item, String unit) {
         return item + "\u0000" + Objects.toString(unit, "");
-    }
-
-    private static BigDecimal strip(BigDecimal value) {
-        if (value == null) {
-            return null;
-        }
-        BigDecimal stripped = value.stripTrailingZeros();
-        return stripped.scale() < 0 ? stripped.setScale(0) : stripped;
     }
 }

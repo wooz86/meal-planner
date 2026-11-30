@@ -29,7 +29,7 @@ class ShoppingListTest {
     }
 
     static Recipe recipe(long id, int servings, Ingredient... ingredients) {
-        return new Recipe(id, "Recept " + id, Category.VEGETARIAN, servings, false, 30, Set.of("main-course"), List.of(ingredients), "");
+        return new Recipe(id, "Recipe " + id, Category.VEGETARIAN, servings, false, 30, Set.of("main-course"), List.of(ingredients), "");
     }
 
     static MenuDay day(LocalDate date, DayType type, DayDecision decision, int eaters) {

@@ -36,7 +36,7 @@ public record Recipe(
         return has(Tags.MAIN_COURSE);
     }
 
-    /** A line of a recipe: an item with quantity, unit and an optional note such as "hackad". */
+    /** A line of a recipe: an item with quantity, unit and an optional note such as "chopped". */
     public record Ingredient(String item, BigDecimal quantity, String unit, String note) {
     }
 }

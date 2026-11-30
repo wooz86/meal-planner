@@ -106,12 +106,16 @@ The plan for the menu days from one shopping day up to and including the day bef
 _Avoid_: Meal plan, plan
 
 **Proposal**:
-A weekly menu that has not been accepted yet and that can be regenerated and changed freely. A change to the household schedule within its period (an override, a preschool-free day or a moved shopping day) replaces it with a new proposal.
+A weekly menu that has not been accepted yet and that can be regenerated and changed freely. A change to the household schedule within its period (an override, a preschool-free day or a moved shopping day) replaces it with a new proposal, so swaps are kept only by accepting first.
 _Avoid_: Draft
 
 **Accepted menu**:
-A weekly menu the household has settled on. It is accepted with a button, or otherwise automatically the day after its shopping day. Only accepted menus count in the history. The household schedule can no longer change within an accepted menu's period: the food has been bought, so the menu is only adjusted day by day.
+A weekly menu the household has settled on but not yet shopped for. It is accepted with a button and can no longer be regenerated as a whole. A change to the household schedule within its period touches only the days it changes: such a day leaves its batch and gets a new suggestion, as with a swap, and a moved shopping day makes the period shorter or longer. Its shopping list is the one that is ticked and exported. Accepted and shopped menus count in the history.
 _Avoid_: Locked menu, final menu
+
+**Shopped menu**:
+A weekly menu whose food has been bought. It becomes shopped with a button, or otherwise automatically the day after its shopping day, even if it was still a proposal. It is only adjusted day by day. The one schedule change it allows is turning a child day into a child-free day: that day keeps its dinner and only the number of eaters drops, so its batch may then cover days of different day types. Every other schedule change within its period is rejected.
+_Avoid_: Done menu, bought menu
 
 **Cooldown**:
 The block that stops the menu from proposing a recipe that was in the previous accepted menu. The cooldown applies only to proposals: a recipe a person picks, the parent or the children, can always be chosen. What counts is the menu as it was when its period ended, so a recipe that was swapped out gets no cooldown. If no other recipe fits, the cooldown gives way, and the menu shows that the recipe is repeated. Constraints are relaxed in the order category targets, then cooldown. Light and child-friendly are never relaxed.
@@ -135,7 +139,7 @@ A day of the weekly menu with exactly one day decision.
 What applies to dinner on a menu day, and exactly one of: Recipe, Leftovers day or No dinner. Children's choice and emergency meal describe how the recipe was chosen and are not day decisions of their own.
 
 **Batch**:
-One cooking of a recipe, in an amount that covers one or more menu days. A recipe is in at most one batch per weekly menu. A batch can cover more than one day only if the recipe keeps. Menu days with the day decision Recipe belong to a batch, and the shopping list is computed per batch. A batch covers only menu days of the same day type and lies entirely within one weekly menu. It is cooked on its first menu day, called the cooking day. If one day of the batch is swapped, only that day leaves the batch, and if the cooking day is swapped, the cooking moves to the next day of the batch.
+One cooking of a recipe, in an amount that covers one or more menu days. A recipe is in at most one batch per weekly menu. A batch can cover more than one day only if the recipe keeps. Menu days with the day decision Recipe belong to a batch, and the shopping list is computed per batch. A batch covers only menu days of the same day type (except after a child day of a shopped menu is turned into a child-free day) and lies entirely within one weekly menu. It is cooked on its first menu day, called the cooking day. If one day of the batch is swapped, only that day leaves the batch, and if the cooking day is swapped, the cooking moves to the next day of the batch.
 _Avoid_: Lunchbox, double batch (when a batch for several days is meant)
 
 **Cooking day**:
@@ -144,6 +148,14 @@ The first menu day of a batch, when the dish is cooked.
 **Leftovers day**:
 A day decision without a recipe, when the household eats what is already at home in the fridge and freezer. It can apply to both a child day and a child-free day.
 _Avoid_: Leftovers, fridge clean-out day
+
+**Spare portions**:
+Cooked portions a batch has over because fewer people ate than it was bought for, such as when a child day of a shopped menu becomes a child-free day. The batch is still cooked in full. The menu suggests a later day to eat them, within how long the dish keeps, and the household confirms or picks another day, which then becomes a leftovers day.
+_Avoid_: Surplus, extra food
+
+**Carried-over recipe**:
+A recipe whose dinner was bumped by a leftovers day in a shopped menu, so its groceries are already at home. It goes early into the next weekly menu, and its lines on that menu's shopping list start ticked.
+_Avoid_: Postponed dinner, moved recipe
 
 **No dinner**:
 A day decision meaning that no dinner is needed at home, for example because the household eats out.
@@ -158,9 +170,6 @@ The child-day block in a weekly menu where the children decide the recipe. It is
 What you buy in the shop, such as onions or crushed tomatoes. Items have a register of their own, and every ingredient of a recipe points at an item.
 _Avoid_: Product, article
 
-**Shop section**:
-The part of the shop where an item is found, such as fruit and vegetables, dairy, meat and fish, pantry or frozen. Every item belongs to one shop section, or to Other until one is set. The shopping list is grouped by shop section.
-_Avoid_: Aisle, department, item category (category is reserved for main courses)
 
 **Ingredient**:
 A line of a recipe: an item with quantity and unit, and an optional note such as "chopped".

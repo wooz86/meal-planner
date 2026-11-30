@@ -210,7 +210,7 @@ Backup job (cron) ── pg_dump ── rclone ──► Google Drive
 - DoD: unit tests for date boundaries (midnight, shopping day, between two menus)
 
 **T1-10 Copy the shopping list as text (S)**
-- AC: the list is copied or shared as plain text, grouped, without ticked items (they are already at home), ready for Apple Reminders or a grocery chain's app
+- AC: the list is copied or shared as plain text, sorted alphabetically (Reminders and the shop apps sort it themselves), without ticked items (they are already at home), ready for Apple Reminders or a grocery chain's app
 - DoD: tested on the phone
 
 ## Phase 1B: children's choice, emergency meals and the staples list (M1B)

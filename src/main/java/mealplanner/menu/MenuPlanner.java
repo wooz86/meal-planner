@@ -47,7 +47,7 @@ public final class MenuPlanner {
     }
 
     public WeeklyMenu propose(PlanningInput input) {
-        var plan = new Plan(input);
+        var proposal = new Proposal(input);
         List<List<ScheduleDay>> runs = runs(input.period().days());
         List<ScheduleDay> fishRun = preschoolGivesFish(input) ? null : fishRun(runs);
 
@@ -56,7 +56,7 @@ public final class MenuPlanner {
             List<LocalDate> dates = run.stream().map(ScheduleDay::date).toList();
             UnaryOperator<List<Recipe>> categoryTarget = type == DayType.CHILD_DAY
                     ? (run == fishRun ? only(Category.FISH) : UnaryOperator.identity())
-                    : plan::childFreeTargets;
+                    : proposal::childFreeTargets;
             Set<Category> avoid = java.util.EnumSet.noneOf(Category.class);
             if (type == DayType.CHILD_DAY) {
                 avoid.addAll(preschoolLunchOn(input, dates));
@@ -64,9 +64,9 @@ public final class MenuPlanner {
                     avoid.add(Category.FISH); // exactly one fish: never in another block, and none when preschool gives it
                 }
             }
-            plan.cook(new Run(dates, type), categoryTarget, avoid);
+            proposal.cook(new Run(dates, type), categoryTarget, avoid);
         }
-        return plan.menu();
+        return proposal.menu();
     }
 
     /** Recipes that fit the day's day type and are not already in the menu, flagged when under cooldown. */
@@ -83,19 +83,19 @@ public final class MenuPlanner {
     }
 
     /**
-     * Swaps the dish on one day for a randomly chosen alternative, avoiding recipes under cooldown unless
+     * Swaps the recipe on one day for a randomly chosen alternative, avoiding recipes under cooldown unless
      * nothing else fits. The day leaves its batch; the rest of the menu is unchanged.
      */
     public WeeklyMenu swap(WeeklyMenu menu, LocalDate date, PlanningInput input) {
         var alternatives = alternatives(menu, date, input);
         var run = new Run(List.of(date), menu.day(date).dayType());
-        var plan = new Plan(input);
-        Optional<Recipe> chosen = plan.pick(alternatives.stream().filter(a -> !a.onCooldown()).map(Alternative::recipe).toList(), run)
-                .or(() -> plan.pick(alternatives.stream().map(Alternative::recipe).toList(), run));
+        var proposal = new Proposal(input);
+        Optional<Recipe> chosen = proposal.pick(alternatives.stream().filter(a -> !a.onCooldown()).map(Alternative::recipe).toList(), run)
+                .or(() -> proposal.pick(alternatives.stream().map(Alternative::recipe).toList(), run));
         if (chosen.isEmpty()) {
             return menu;
         }
-        var swapped = menu.withDish(date, chosen.get());
+        var swapped = menu.withRecipe(date, chosen.get());
         if (input.cooldown().contains(chosen.get().id())) {
             swapped = swapped.withMarkers(date, Set.of(Marker.REPEATED_FROM_LAST_WEEK));
         }
@@ -140,8 +140,8 @@ public final class MenuPlanner {
         return recipes -> recipes.stream().filter(r -> r.category() == category).toList();
     }
 
-    /** The menu being built. */
-    private final class Plan {
+    /** The proposal (förslag) being built. */
+    private final class Proposal {
         private final PlanningInput input;
         private final List<MenuDay> days = new ArrayList<>();
         private final List<Batch> batches = new ArrayList<>();
@@ -149,7 +149,7 @@ public final class MenuPlanner {
         private final Map<Category, Integer> childFreeCounts = new EnumMap<>(Category.class);
         private final Set<Batch> repeated = new HashSet<>();
 
-        Plan(PlanningInput input) {
+        Proposal(PlanningInput input) {
             this.input = input;
         }
 

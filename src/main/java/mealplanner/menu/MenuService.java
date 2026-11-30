@@ -40,17 +40,17 @@ public class MenuService {
         return menus.saveProposal(new MenuPlanner(random).propose(planningInput(schedule.menuPeriod(date))));
     }
 
-    /** Recipes that could replace the dish on a menu day. */
+    /** Recipes that could replace the recipe on a menu day. */
     public Optional<List<Alternative>> alternatives(long menuId, LocalDate date) {
         return menus.find(menuId).map(stored -> new MenuPlanner(random).alternatives(stored.menu(), date, planningInput(stored)));
     }
 
-    /** Swaps the dish on one day: for the chosen recipe, or a random alternative when none is chosen. */
+    /** Swaps the recipe on one day: for the chosen recipe, or a random alternative when none is chosen. */
     public Optional<StoredMenu> swap(long menuId, LocalDate date, Long recipeId) {
         return menus.find(menuId).map(this::stillOpen).map(stored -> {
             WeeklyMenu swapped = recipeId == null
                     ? new MenuPlanner(random).swap(stored.menu(), date, planningInput(stored))
-                    : stored.menu().withDish(date, recipes.find(recipeId)
+                    : stored.menu().withRecipe(date, recipes.find(recipeId)
                             .orElseThrow(() -> new IllegalArgumentException("no recipe " + recipeId)));
             return menus.update(stored.id(), swapped);
         });

@@ -25,7 +25,7 @@ public record WeeklyMenu(LocalDate start, LocalDate end, List<MenuDay> days, Lis
 
     /**
      * Sets the day decision for one day. The day leaves its batch; if it was the cooking day, the cooking moves
-     * to the next day of the batch. A day set back to Recipe has no batch until a dish is chosen for it.
+     * to the next day of the batch. A day set back to Recipe has no batch until a recipe is chosen for it.
      */
     public WeeklyMenu withDecision(LocalDate date, DayDecision decision) {
         MenuDay current = day(date);
@@ -39,7 +39,7 @@ public record WeeklyMenu(LocalDate start, LocalDate end, List<MenuDay> days, Lis
      * Puts {@code recipe} on one day as a batch of its own. Only that day leaves its old batch; if it was the
      * cooking day, the cooking of the rest moves to the next day of the old batch.
      */
-    public WeeklyMenu withDish(LocalDate date, mealplanner.recipes.Recipe recipe) {
+    public WeeklyMenu withRecipe(LocalDate date, mealplanner.recipes.Recipe recipe) {
         MenuDay current = day(date);
         String required = current.dayType() == mealplanner.schedule.DayType.CHILD_DAY
                 ? mealplanner.recipes.Tags.CHILD_FRIENDLY : mealplanner.recipes.Tags.LIGHT;

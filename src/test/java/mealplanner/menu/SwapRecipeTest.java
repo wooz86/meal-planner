@@ -19,7 +19,7 @@ import static mealplanner.recipes.Category.MEAT;
 import static mealplanner.recipes.Category.VEGETARIAN;
 import static org.assertj.core.api.Assertions.assertThat;
 
-class SwapDishTest {
+class SwapRecipeTest {
 
     static final LocalDate WED = LocalDate.of(2026, 12, 9);
     static final LocalDate THU = LocalDate.of(2026, 12, 10);
@@ -42,7 +42,7 @@ class SwapDishTest {
     void swapping_the_cooking_day_moves_the_cooking_of_the_rest_of_the_batch_to_the_next_day() {
         var menu = planner().propose(input(Set.of()));
 
-        var swapped = menu.withDish(WED, CHICKEN_STEW);
+        var swapped = menu.withRecipe(WED, CHICKEN_STEW);
 
         assertThat(swapped.batchOn(WED).orElseThrow().recipe()).isEqualTo(CHICKEN_STEW);
         assertThat(swapped.batchOn(WED).orElseThrow().days()).containsExactly(WED);
@@ -74,7 +74,7 @@ class SwapDishTest {
     void choosing_the_same_recipe_for_the_next_day_of_the_block_extends_its_batch() {
         var menu = planner().propose(input(Set.of()));
 
-        var swapped = menu.withDish(WED, CHICKEN_STEW).withDish(THU, CHICKEN_STEW);
+        var swapped = menu.withRecipe(WED, CHICKEN_STEW).withRecipe(THU, CHICKEN_STEW);
 
         assertThat(swapped.batches()).filteredOn(b -> b.recipe().equals(CHICKEN_STEW)).singleElement()
                 .satisfies(b -> assertThat(b.days()).containsExactly(WED, THU));
@@ -85,7 +85,7 @@ class SwapDishTest {
         var menu = planner().propose(input(Set.of()));
         var mondaysSoup = menu.batchOn(LocalDate.of(2026, 12, 7)).orElseThrow().recipe();
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withDish(LocalDate.of(2026, 12, 11), mondaysSoup))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withRecipe(LocalDate.of(2026, 12, 11), mondaysSoup))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -93,9 +93,9 @@ class SwapDishTest {
     void a_chosen_recipe_must_fit_the_day_type() {
         var menu = planner().propose(input(Set.of()));
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withDish(WED, LENTIL_SOUP))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withRecipe(WED, LENTIL_SOUP))
                 .isInstanceOf(IllegalArgumentException.class);
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withDish(LocalDate.of(2026, 12, 11), BOLOGNESE))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> menu.withRecipe(LocalDate.of(2026, 12, 11), BOLOGNESE))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

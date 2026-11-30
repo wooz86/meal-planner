@@ -152,7 +152,7 @@ class MenuApiTest extends ApiTest {
     }
 
     @Test
-    void a_dish_can_be_swapped_by_hand_and_a_recipe_swapped_out_gets_no_cooldown() {
+    void a_recipe_can_be_swapped_by_hand_and_a_recipe_swapped_out_gets_no_cooldown() {
         db.sql("delete from recipe").update();
         recipe("Fiskgratäng", "fish", "main-course", "child-friendly", "keeps");
         recipe("Laxlasagne", "fish", "main-course", "child-friendly", "keeps");

@@ -50,7 +50,7 @@ class AdjustMenuTest {
     }
 
     @Test
-    void a_day_set_back_to_recipe_has_no_batch_until_a_dish_is_chosen() {
+    void a_day_set_back_to_recipe_has_no_batch_until_a_recipe_is_chosen() {
         var adjusted = menu.withDecision(THU, DayDecision.NO_DINNER).withDecision(THU, DayDecision.RECIPE);
 
         assertThat(adjusted.day(THU).decision()).isEqualTo(DayDecision.RECIPE);

@@ -1,0 +1,16 @@
+@import "@fontsource-variable/familjen-grotesk";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/manrope";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Familjen Grotesk Variable", system-ui, sans-serif;
+  --color-ink: #17150f;
+  --color-muted: #6b665c;
+  --color-rule: #e7e3da;
+  --color-tomato: #e0442b;
+  --color-tomato-deep: #b8301b;
+  --color-yolk: #fff1c2;
+}
